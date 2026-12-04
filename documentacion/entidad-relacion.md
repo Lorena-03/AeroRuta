@@ -1,6 +1,12 @@
 # Diagrama entidad–relación de AeroRuta
 
-La vista principal presenta las relaciones que intervienen en el portal web. La cardinalidad se lee junto a cada entidad.
+[**Abrir el diagrama completo y ampliable (SVG)**](Entidad_Relacion_Completo.svg). Usa la opción Raw en GitHub para abrirlo a tamaño completo. Contiene las **113 entidades y 499 relaciones** del modelo académico, con los atributos de clave, las cardinalidades y la especialización de ventas.
+
+- [Vista general Mermaid en GitHub](Entidad_Relacion_Original.mmd). Presenta las 113 entidades y agrupa con líneas punteadas las relaciones de creación, modificación y baja entre el mismo par de entidades.
+- [Fuente íntegra en formato Mermaid](Entidad_Relacion_Fuente.mmd.txt). Disponible como texto para copiarla o descargarla.
+- [Modelo relacional con las fichas de las 113 tablas](modelo-relacional.md).
+
+## Núcleo del portal
 
 ```mermaid
 erDiagram
@@ -23,7 +29,7 @@ erDiagram
 
 ## Diagrama ampliado
 
-La [fuente Mermaid original](Entidad_Relacion_Original.mmd) conserva el modelo académico entregado. Sus 499 relaciones se muestran por bloques para facilitar la lectura en GitHub. Los bloques históricos incluyen las relaciones de auditoría y reflejan la versión en que se elaboró el modelo. La relación actual de acceso es `Roles` 1:N `Usuarios` mediante `Usuarios.IdRol`.
+La [fuente Mermaid original](Entidad_Relacion_Fuente.mmd.txt) conserva el modelo académico entregado. Sus 499 relaciones se muestran por bloques para facilitar la lectura en GitHub. Los bloques históricos incluyen las relaciones de auditoría y reflejan la versión en que se elaboró el modelo. La relación actual de acceso es `Roles` 1:N `Usuarios` mediante `Usuarios.IdRol`.
 
 Los rectángulos son entidades, los rombos son relaciones y los óvalos muestran atributos. En los bloques del modelo entregado, las etiquetas `(mínimo,máximo)` aparecen junto a cada enlace.
 

@@ -1,4 +1,4 @@
-# Proyecto integrador de AeroRuta
+# AeroRuta en SQL Server
 
 ## Scripts SQL Server de la entrega
 

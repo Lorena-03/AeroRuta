@@ -7,7 +7,7 @@ AeroRuta es un portal de gestión aeroportuaria desarrollado en ASP.NET Core MVC
 | Carpeta | Contenido |
 | --- | --- |
 | [Aeropuerto](Aeropuerto/README.md) | Aplicación web, instrucciones de ejecución y configuración de conexiones. |
-| [proyecto integrador](proyecto%20integrador/README.md) | Scripts de SQL Server, consultas y material técnico complementario. |
+| [Creacion_Aeropuerto_SQLserver](Creacion_Aeropuerto_SQLserver/README.md) | Scripts de SQL Server, consultas y material técnico complementario. |
 | [Creacion_Aeropuerto_PostgreSQL](Creacion_Aeropuerto_PostgreSQL/README.md) | Creación, carga, validación y consultas para PostgreSQL. |
 | [documentacion](documentacion/README.md) | Diccionario de datos y diagramas entidad–relación y relacional. |
 

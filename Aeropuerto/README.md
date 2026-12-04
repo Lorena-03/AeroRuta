@@ -4,7 +4,7 @@ Portal ASP.NET Core MVC con .NET 10, Entity Framework Core y dos proveedores de 
 
 ## Ejecución local
 
-1. Prepara una base según el [orden de PostgreSQL](../Creacion_Aeropuerto_PostgreSQL/README.md) o la [guía de SQL Server](../proyecto%20integrador/README.md).
+1. Prepara una base según el [orden de PostgreSQL](../Creacion_Aeropuerto_PostgreSQL/README.md) o la [guía de SQL Server](../Creacion_Aeropuerto_SQLserver/README.md).
 2. En terminal, desde la raíz del repositorio, configura las conexiones con Secret Manager. Sustituye los valores de ejemplo por los de tu entorno.
 
 ```powershell
