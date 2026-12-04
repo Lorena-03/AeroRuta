@@ -2,7 +2,7 @@
 
 [**Abrir el diagrama completo y ampliable (SVG)**](Entidad_Relacion_Completo.svg). Usa la opción Raw en GitHub para abrirlo a tamaño completo. Contiene las **113 entidades y 499 relaciones** del modelo académico, con los atributos de clave, las cardinalidades y la especialización de ventas.
 
-- [Vista general Mermaid en GitHub](Entidad_Relacion_Original.mmd). Presenta las 113 entidades y agrupa con líneas punteadas las relaciones de creación, modificación y baja entre el mismo par de entidades.
+- [Vista general Mermaid en GitHub](Entidad_Relacion_Original.mmd). Presenta las 113 entidades agrupadas por área. Las líneas enlazan módulos y las cardinalidades se leen en el diagrama completo.
 - [Fuente íntegra en formato Mermaid](Entidad_Relacion_Fuente.mmd.txt). Disponible como texto para copiarla o descargarla.
 - [Modelo relacional con las fichas de las 113 tablas](modelo-relacional.md).
 
