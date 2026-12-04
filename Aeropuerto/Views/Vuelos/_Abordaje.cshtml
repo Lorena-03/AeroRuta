@@ -1,0 +1,13 @@
+@model (string Aeropuerto, AbordajeDeVuelo? Datos)
+<p class="muted">
+    @if (Model.Datos is { } abordaje)
+    {
+        <strong>@(abordaje.EsPrevisto ? "Abordaje previsto" : "Abordaje") · @Model.Aeropuerto</strong>
+        <span> · @abordaje.Terminal · @abordaje.Sala</span>
+    }
+    else
+    {
+        <strong>Abordaje · @Model.Aeropuerto</strong>
+        <span> · Terminal y sala por asignar</span>
+    }
+</p>

@@ -1,0 +1,33 @@
+@model RegistroDeTabla
+@inject MotorDeDatos Motor
+@{
+    ViewData["Title"] = "Detalles del registro";
+}
+<section class="shell page">
+    <a class="back" asp-action="Index">@Model.Tabla</a>
+    <div class="page-heading">
+        <div><h1>Registro @Model.Id</h1><p class="muted">Base activa · @Motor.Etiqueta</p></div>
+        <div class="actions">
+            <a class="button primary" asp-action="Edit" asp-route-id="@Model.Id">Editar registro</a>
+            @if (Model.Tabla == "Usuarios")
+            {
+                <a class="button outline" asp-action="Edit" asp-route-id="@Model.Id" asp-fragment="campo-IdRol">Cambiar rol</a>
+            }
+            @if (Model.Tabla != "Roles" && Model.Estatus == MotorDeDatos.Activo)
+            {
+                <a class="button danger" asp-action="Delete" asp-route-id="@Model.Id">Desactivar</a>
+            }
+            else if (Model.Tabla != "Roles" && Model.Estatus == MotorDeDatos.Inactivo && !Model.BajaLogica)
+            {
+                <form asp-action="Reactivar" asp-route-id="@Model.Id" method="post">
+                    <input type="hidden" name="motor" value="@Model.Motor">
+                    <button class="button outline" type="submit">Reactivar</button>
+                </form>
+            }
+        </div>
+    </div>
+    <div class="panel form-panel">
+        <div asp-validation-summary="All" class="validation" role="status"></div>
+        <partial name="~/Views/Tablas/_Valores.cshtml" model="Model" />
+    </div>
+</section>

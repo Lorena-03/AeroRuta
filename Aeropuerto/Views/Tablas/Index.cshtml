@@ -1,0 +1,84 @@
+@model ListaDeTabla
+@inject MotorDeDatos Motor
+@{
+    ViewData["Title"] = Model.Tabla;
+}
+<section class="shell page">
+    <a class="back" asp-controller="Administracion" asp-action="Index">Administración</a>
+    <div class="page-heading">
+        <div><h1>@Model.Tabla</h1><p class="muted">@Model.Total registros · @Model.Motor</p></div>
+        @if (Model.Tabla != "Roles")
+        {
+            <a class="button primary" asp-action="Create">Nuevo registro</a>
+        }
+    </div>
+    <form class="actions" asp-action="Index" method="get">
+        <label class="field" for="buscar-id">
+            ID del registro
+            <input id="buscar-id" type="number" name="id" min="1" value="@Model.IdBuscado" required>
+        </label>
+        <button class="button outline" type="submit">Buscar por ID</button>
+        @if (Model.IdBuscado.HasValue)
+        {
+            <a asp-action="Index" class="button outline">Ver todos</a>
+        }
+    </form>
+    <div class="panel table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    @foreach (var columna in Model.Columnas)
+                    {
+                        <th scope="col">@columna</th>
+                    }
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Filas.Length == 0)
+                {
+                    <tr><td colspan="@(Model.Columnas.Length + 1)">@(Model.IdBuscado.HasValue ? "No se encontró ese ID en esta base." : "Todavía no hay registros.")</td></tr>
+                }
+                @foreach (var fila in Model.Filas)
+                {
+                    <tr>
+                        @foreach (var valor in fila.Valores)
+                        {
+                            <td>@valor</td>
+                        }
+                        <td class="row-actions">
+                            <a asp-action="Details" asp-route-id="@fila.Id">Detalles</a>
+                            <a asp-action="Edit" asp-route-id="@fila.Id">Editar</a>
+                            @if (Model.Tabla == "Usuarios")
+                            {
+                                <a asp-action="Edit" asp-route-id="@fila.Id" asp-fragment="campo-IdRol">Cambiar rol</a>
+                            }
+                            @if (Model.Tabla != "Roles" && fila.Estatus == MotorDeDatos.Activo)
+                            {
+                                <a asp-action="Delete" asp-route-id="@fila.Id">Desactivar</a>
+                            }
+                            else if (Model.Tabla != "Roles" && fila.Estatus == MotorDeDatos.Inactivo && !fila.BajaLogica)
+                            {
+                                <form asp-action="Reactivar" asp-route-id="@fila.Id" method="post">
+                                    <input type="hidden" name="motor" value="@Motor.Actual">
+                                    <button class="button outline" type="submit">Reactivar</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <nav class="pager" aria-label="Paginación">
+        @if (Model.Pagina > 1)
+        {
+            <a class="button outline" asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)">Anterior</a>
+        }
+        <span>Página @Model.Pagina de @Math.Max(1, (int)Math.Ceiling(Model.Total / (double)Model.Tamano))</span>
+        @if (Model.Pagina * (long)Model.Tamano < Model.Total)
+        {
+            <a class="button outline" asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)">Siguiente</a>
+        }
+    </nav>
+</section>

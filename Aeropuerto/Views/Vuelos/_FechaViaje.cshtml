@@ -1,0 +1,49 @@
+@model SelectorDeFecha
+@{
+    var id = "fecha-" + Model.Nombre;
+    var etiqueta = id + "-etiqueta";
+    var texto = id + "-texto";
+    var mes = id + "-mes";
+    var anio = id + "-anio";
+    DateOnly? valor = Model.Valor is { } fecha && fecha >= Model.Desde && fecha <= Model.Hasta
+        ? fecha
+        : Model.Nombre == "Salida" ? Model.Desde : null;
+    var fechas = Enumerable.Range(0, Model.Hasta.DayNumber - Model.Desde.DayNumber + 1)
+        .Select(Model.Desde.AddDays)
+        .GroupBy(dia => new DateOnly(dia.Year, dia.Month, 1));
+}
+<div class="date-field" data-flight-date="@Model.Nombre"
+     data-min="@Model.Desde.ToString("yyyy-MM-dd")" data-max="@Model.Hasta.ToString("yyyy-MM-dd")">
+    <label id="@etiqueta" for="@id">@Model.Etiqueta</label>
+    <select id="@id" name="@Model.Nombre" data-date-value required="@Model.Requerido">
+        <option value="" selected="@(valor is null)">Elige una fecha</option>
+        @foreach (var grupo in fechas)
+        {
+            <optgroup label="@grupo.Key.ToString("MMMM yyyy")">
+                @foreach (var dia in grupo)
+                {
+                    <option value="@dia.ToString("yyyy-MM-dd")" selected="@(dia == valor)">@dia.ToString("dddd d")</option>
+                }
+            </optgroup>
+        }
+    </select>
+    <details class="date-picker" data-date-picker hidden>
+        <summary aria-labelledby="@etiqueta @texto"><span id="@texto" data-date-caption></span></summary>
+        <div class="date-picker-panel">
+            <div class="date-picker-selects">
+                <label class="sr-only" for="@mes">Mes de @Model.Etiqueta.ToLowerInvariant()</label>
+                <select id="@mes" data-date-month></select>
+                <label class="sr-only" for="@anio">Año de @Model.Etiqueta.ToLowerInvariant()</label>
+                <select id="@anio" data-date-year></select>
+            </div>
+            <div class="date-picker-week" aria-hidden="true">
+                <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span>
+            </div>
+            <div class="date-picker-days" data-date-days></div>
+        </div>
+    </details>
+    @if (Model.Nombre == "Regreso")
+    {
+        <p id="fecha-Regreso-error" class="date-error" data-return-error role="alert" hidden>Elige la fecha de regreso.</p>
+    }
+</div>

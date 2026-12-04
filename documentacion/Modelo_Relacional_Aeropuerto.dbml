@@ -1,0 +1,1314 @@
+// MODELO RELACIONAL DE AEROPUERTOS - DBML PARA DBDIAGRAM.IO
+// Aclaracion confirmada: identificaciones y equipaje personal en check-in; documentaciones especiales vinculadas al boleto.
+// Revision de normalizacion: 1FN, 2FN, 3FN y BCNF bajo las DF declaradas en la memoria.
+// Todas las tablas se nombran en plural.
+// Las fechas con hora se almacenan en UTC mediante datetime2.
+// Las reglas adoptadas y las no confirmadas se distinguen en la memoria tecnica.
+
+Project AeropuertosRelacional {
+  database_type: 'SQLServer'
+  Note: 'Modelo normalizado: 113 tablas; llaves INT autoincrementables; especializacion Ventas disjunta y total al confirmar. Ver memoria de dependencias y complemento SQL.'
+}
+
+// Este bloque se incorpora EN CADA TABLA mediante ~Auditoria.
+// ModificadoPor/FechaModificacion reflejan el ultimo cambio.
+// BitacorasDeCambios conserva todos los eventos de modificacion.
+// Estos campos no crean por si solos triggers ni actualizaciones automaticas.
+TablePartial Auditoria {
+  CreadoPor int [not null, ref: > Usuarios.IdUsuario]
+  FechaCreacion datetime2 [not null, default: `sysutcdatetime()`]
+  ModificadoPor int [ref: > Usuarios.IdUsuario]
+  FechaModificacion datetime2
+  EliminadoPor int [ref: > Usuarios.IdUsuario]
+  FechaEliminacion datetime2
+  Estatus varchar(10) [not null, default: 'ACTIVO', check: `Estatus IN ('ACTIVO', 'INACTIVO', 'ELIMINADO')`]
+}
+
+Table Usuarios {
+  IdUsuario int [pk, increment]
+  NombreUsuario varchar(50) [not null, unique]
+  Correo varchar(150) [not null, unique]
+  ContrasenaHash varchar(255) [not null, note: 'Hash seguro; nunca contrasena en texto plano']
+  NombreCompleto varchar(180) [not null]
+  UltimoAcceso datetime2
+  CreadoPor int [ref: > Usuarios.IdUsuario, note: 'NULL solo para inicializar el primer usuario; despues asignar su propio IdUsuario']
+  ~Auditoria
+}
+
+Table Roles {
+  IdRol int [pk, increment]
+  IdUsuario int [not null, ref: > Usuarios.IdUsuario]
+  Nombre varchar(80) [not null]
+  Descripcion varchar(250)
+  indexes {
+    (IdUsuario, Nombre) [unique]
+  }
+  ~Auditoria
+  Note: 'Cada rol pertenece a un solo usuario, segun la regla confirmada.'
+}
+
+Table Permisos {
+  IdPermiso int [pk, increment]
+  IdRol int [not null, ref: > Roles.IdRol]
+  IdDefinicionPermiso int [not null, ref: > DefinicionesDePermisos.IdDefinicionPermiso]
+  indexes {
+    (IdRol, IdDefinicionPermiso) [unique]
+  }
+  Note: 'Cada fila es un permiso asignado a un solo rol. Su definicion compartida se referencia sin duplicar su significado.'
+  ~Auditoria
+}
+
+Table BitacorasDeCambios {
+  IdCambio int [pk, increment]
+  UsuarioAccion int [not null, ref: > Usuarios.IdUsuario]
+  TablaAfectada varchar(128) [not null]
+  IdRegistroAfectado int [not null]
+  Accion varchar(10) [not null, check: `Accion IN ('CREA', 'MODIFICA', 'ELIMINA')`]
+  FechaHoraAccion datetime2 [not null, default: `sysutcdatetime()`]
+  Motivo varchar(300)
+  Note: 'Cabecera inmutable del evento. TablaAfectada e IdRegistroAfectado son una referencia generica, no una FK universal. No auditar recursivamente esta bitacora.'
+  ~Auditoria
+}
+
+Table Paises {
+  IdPais int [pk, increment]
+  Nombre varchar(100) [not null]
+  CodigoISO2 char(2) [not null, unique]
+  CodigoISO3 char(3) [not null, unique]
+  ~Auditoria
+}
+
+Table Estados {
+  IdEstado int [pk, increment]
+  IdPais int [not null, ref: > Paises.IdPais]
+  Nombre varchar(100) [not null]
+  Codigo varchar(10)
+  indexes {
+    (IdPais, Nombre) [unique]
+  }
+  ~Auditoria
+}
+
+Table Ciudades {
+  IdCiudad int [pk, increment]
+  IdEstado int [not null, ref: > Estados.IdEstado]
+  Nombre varchar(120) [not null]
+  indexes {
+    (IdEstado, Nombre) [unique]
+  }
+  ~Auditoria
+}
+
+Table Aeropuertos {
+  IdAeropuerto int [pk, increment]
+  IdCiudad int [not null, ref: > Ciudades.IdCiudad]
+  Nombre varchar(160) [not null]
+  CodigoIATA char(3) [not null, unique]
+  CodigoICAO char(4) [not null, unique]
+  Direccion varchar(250)
+  Telefono varchar(25)
+  ZonaHoraria varchar(80) [not null]
+  ~Auditoria
+}
+
+Table Terminales {
+  IdTerminal int [pk, increment]
+  IdAeropuerto int [not null, ref: > Aeropuertos.IdAeropuerto]
+  Nombre varchar(80) [not null]
+  Descripcion varchar(250)
+  indexes {
+    (IdAeropuerto, Nombre) [unique]
+  }
+  ~Auditoria
+}
+
+Table Salas {
+  IdSala int [pk, increment]
+  IdTerminal int [not null, ref: > Terminales.IdTerminal]
+  Nombre varchar(60) [not null]
+  Capacidad int [not null, check: `Capacidad > 0`]
+  indexes {
+    (IdTerminal, Nombre) [unique]
+  }
+  ~Auditoria
+}
+
+Table Puertas {
+  IdPuerta int [pk, increment]
+  IdSala int [not null, ref: > Salas.IdSala]
+  Codigo varchar(20) [not null]
+  Descripcion varchar(200)
+  indexes {
+    (IdSala, Codigo) [unique]
+  }
+  ~Auditoria
+}
+
+Table Pistas {
+  IdPista int [pk, increment]
+  IdAeropuerto int [not null, ref: > Aeropuertos.IdAeropuerto]
+  Codigo varchar(15) [not null]
+  LongitudMetros decimal(9,2) [not null, check: `LongitudMetros > 0`]
+  AnchoMetros decimal(7,2) [not null, check: `AnchoMetros > 0`]
+  Superficie varchar(60)
+  indexes {
+    (IdAeropuerto, Codigo) [unique]
+  }
+  ~Auditoria
+}
+
+Table ZonasRestringidas {
+  IdZonaRestringida int [pk, increment]
+  IdAeropuerto int [not null, ref: > Aeropuertos.IdAeropuerto]
+  Nombre varchar(100) [not null]
+  Descripcion varchar(250)
+  NivelAcceso int [not null, default: 1]
+  ~Auditoria
+}
+
+Table TiposDeAsientos {
+  IdTipoAsiento int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table ClasesDeVuelos {
+  IdClaseVuelo int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table TiposDeEquipajes {
+  IdTipoEquipaje int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table TiposDeDocumentaciones {
+  IdTipoDocumentacion int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Catalogo de documentaciones especiales: mascotas, instrumentos y paquetes grandes. No clasifica pasaportes ni identificaciones personales.'
+}
+
+Table TiposDeCheckIns {
+  IdTipoCheckIn int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table TiposDePagos {
+  IdTipoPago int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table TiposDeAseguradoras {
+  IdTipoAseguradora int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table TiposDeEstacionamientos {
+  IdTipoEstacionamiento int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table TiposDeTransportes {
+  IdTipoTransporte int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table TiposDeTiendas {
+  IdTipoTienda int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table TiposDeClientes {
+  IdTipoCliente int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table TiposDeProductos {
+  IdTipoProducto int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table TiposDeProveedores {
+  IdTipoProveedor int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Clasificacion propuesta 1:N; cada registro de negocio pertenece a un tipo y un tipo puede clasificar varios registros.'
+}
+
+Table Aerolineas {
+  IdAerolinea int [pk, increment]
+  Nombre varchar(140) [not null]
+  CodigoIATA char(2) [not null, unique]
+  CodigoICAO char(3) [not null, unique]
+  Telefono varchar(25)
+  Correo varchar(150)
+  ~Auditoria
+}
+
+Table OperacionesDeAerolineasEnTerminales {
+  IdOperacion int [pk, increment]
+  IdTerminal int [not null, ref: > Terminales.IdTerminal]
+  IdAerolinea int [not null, ref: > Aerolineas.IdAerolinea]
+  FechaInicio date [not null]
+  FechaFin date
+  indexes {
+    (IdTerminal, IdAerolinea, FechaInicio) [unique]
+  }
+  ~Auditoria
+  Note: 'Tabla intermedia entre Terminales y Aerolineas.'
+}
+
+Table Aviones {
+  IdAvion int [pk, increment]
+  Matricula varchar(20) [not null, unique]
+  Modelo varchar(100) [not null]
+  CapacidadPasajeros int [not null, check: `CapacidadPasajeros > 0`]
+  AnioFabricacion smallint
+  Descripcion varchar(250)
+  ~Auditoria
+}
+
+Table Asientos {
+  IdAsiento int [pk, increment]
+  IdAvion int [not null, ref: > Aviones.IdAvion]
+  IdTipoAsiento int [not null, ref: > TiposDeAsientos.IdTipoAsiento]
+  IdClaseVuelo int [not null, ref: > ClasesDeVuelos.IdClaseVuelo]
+  Numero varchar(10) [not null]
+  indexes {
+    (IdAvion, Numero) [unique]
+  }
+  Note: 'Numero identifica un asiento dentro de su avion. No se almacenan componentes derivados Fila/Letra. La clase es fija para el asiento, segun la regla confirmada. No se afirma que un mismo modelo de avion tenga siempre la misma capacidad.'
+  ~Auditoria
+}
+
+Table Vuelos {
+  IdVuelo int [pk, increment]
+  IdAerolinea int [not null, ref: > Aerolineas.IdAerolinea]
+  IdAeropuertoOrigen int [not null, ref: > Aeropuertos.IdAeropuerto]
+  IdAeropuertoDestino int [not null, ref: > Aeropuertos.IdAeropuerto]
+  IdAvion int [not null, ref: > Aviones.IdAvion]
+  IdSala int [ref: > Salas.IdSala]
+  NumeroVuelo varchar(15) [not null]
+  SalidaProgramada datetime2 [not null]
+  LlegadaProgramada datetime2 [not null]
+  SalidaReal datetime2
+  LlegadaReal datetime2
+  EstadoVuelo varchar(30) [not null, default: 'PROGRAMADO']
+  indexes {
+    (IdAerolinea, NumeroVuelo, SalidaProgramada) [unique]
+  }
+  checks {
+    `IdAeropuertoOrigen <> IdAeropuertoDestino`
+    `LlegadaProgramada > SalidaProgramada`
+  }
+  ~Auditoria
+  Note: 'Regla adoptada: Aviones 1:N Vuelos y la conexion directa IdSala. Cada fila representa una salida concreta, no solo un numero recurrente de vuelo.'
+}
+
+Table Escalas {
+  IdEscala int [pk, increment]
+  IdVuelo int [not null, ref: > Vuelos.IdVuelo]
+  Orden smallint [not null]
+  Lugar varchar(160) [not null]
+  LlegadaProgramada datetime2
+  SalidaProgramada datetime2
+  indexes {
+    (IdVuelo, Orden) [unique]
+  }
+  ~Auditoria
+  Note: 'Lugar conserva el nombre de la escala; una FK adicional a Aeropuertos queda como mejora pendiente de confirmar.'
+}
+
+Table TarifasDeVuelos {
+  IdTarifaVuelo int [pk, increment]
+  IdVuelo int [not null, ref: > Vuelos.IdVuelo]
+  Nombre varchar(80) [not null]
+  PrecioReferencia decimal(19,4) [not null, check: `PrecioReferencia >= 0`]
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  Condiciones varchar(500)
+  Note: 'Cada tarifa pertenece a un vuelo. PrecioReferencia puede variar: no determina el precio historico pactado de cada boleto. Moneda debe coincidir con la de la factura de la venta.'
+  ~Auditoria
+}
+
+Table AsignacionesDePuertas {
+  IdAsignacionPuerta int [pk, increment]
+  IdVuelo int [not null, ref: > Vuelos.IdVuelo]
+  IdPuerta int [not null, ref: > Puertas.IdPuerta]
+  FechaHoraInicio datetime2 [not null]
+  FechaHoraFin datetime2
+  MotivoCambio varchar(250)
+  checks {
+    `FechaHoraFin IS NULL OR FechaHoraFin > FechaHoraInicio`
+  }
+  ~Auditoria
+  Note: 'Historial confirmado. Al cambiar la puerta, cerrar la asignacion anterior e insertar otra. Evitar asignaciones simultaneas incompatibles mediante aplicacion o trigger.'
+}
+
+Table DatosFiscales {
+  IdDatosFiscales int [pk, increment]
+  RFC varchar(20) [not null, unique]
+  RazonSocial varchar(200) [not null]
+  DireccionFiscal varchar(300)
+  CodigoPostal varchar(15)
+  CorreoFacturacion varchar(150)
+  ~Auditoria
+}
+
+Table Pasajeros {
+  IdPasajero int [pk, increment]
+  IdDatosFiscales int [ref: > DatosFiscales.IdDatosFiscales]
+  Nombres varchar(100) [not null]
+  Apellidos varchar(120) [not null]
+  FechaNacimiento date
+  Correo varchar(150)
+  Telefono varchar(25)
+  ~Auditoria
+  Note: 'Se conserva DatosFiscales 1:N Pasajeros. Clientes y Pasajeros son independientes.'
+}
+
+Table MotivosDeViajes {
+  IdMotivoViaje int [pk, increment]
+  IdPasajero int [not null, ref: > Pasajeros.IdPasajero]
+  Motivo varchar(100) [not null]
+  Descripcion varchar(300)
+  FechaRegistro date [not null]
+  ~Auditoria
+  Note: 'Registro historico por pasajero, no un catalogo compartido.'
+}
+
+Table Equipajes {
+  IdEquipaje int [pk, increment]
+  IdCheckIn int [not null, ref: > CheckIns.IdCheckIn]
+  IdTipoEquipaje int [not null, ref: > TiposDeEquipajes.IdTipoEquipaje]
+  Etiqueta varchar(40) [not null, unique]
+  PesoKg decimal(7,2) [not null, check: `PesoKg >= 0`]
+  ModalidadTransporte varchar(10) [not null, check: `ModalidadTransporte IN ('CABINA', 'BODEGA')`]
+  LargoCm decimal(7,2) [check: `LargoCm IS NULL OR LargoCm > 0`]
+  AnchoCm decimal(7,2) [check: `AnchoCm IS NULL OR AnchoCm > 0`]
+  AltoCm decimal(7,2) [check: `AltoCm IS NULL OR AltoCm > 0`]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Una fila por maleta, mochila o pieza de equipaje personal presentada en un check-in. Pasajero y vuelo se obtienen del check-in y su boleto; no duplicar IdPasajero.'
+}
+
+Table Documentaciones {
+  IdDocumentacion int [pk, increment]
+  IdBoleto int [not null, ref: > Boletos.IdBoleto]
+  IdTipoDocumentacion int [not null, ref: > TiposDeDocumentaciones.IdTipoDocumentacion]
+  CodigoDocumentacion varchar(50) [not null, unique]
+  Descripcion varchar(300) [not null]
+  Cantidad smallint [not null, default: 1, check: `Cantidad > 0`]
+  PesoTotalKg decimal(9,2) [check: `PesoTotalKg IS NULL OR PesoTotalKg >= 0`]
+  LargoCm decimal(7,2) [check: `LargoCm IS NULL OR LargoCm > 0`]
+  AnchoCm decimal(7,2) [check: `AnchoCm IS NULL OR AnchoCm > 0`]
+  AltoCm decimal(7,2) [check: `AltoCm IS NULL OR AltoCm > 0`]
+  RequiereAutorizacion bit [not null, default: 0]
+  EstadoRevision varchar(12) [not null, default: 'PENDIENTE', check: `EstadoRevision IN ('PENDIENTE', 'AUTORIZADA', 'RECHAZADA')`]
+  Observaciones varchar(400)
+  ~Auditoria
+  Note: 'Mascotas, instrumentos y paquetes especiales externos al equipaje personal. Se vinculan al boleto, incluso antes del check-in. No son documentos de identidad. PesoTotalKg corresponde a todas las unidades de la fila.'
+}
+
+Table Boletos {
+  IdBoleto int [pk, increment]
+  IdPasajero int [not null, ref: > Pasajeros.IdPasajero]
+  IdVentaBoleto int [not null, ref: > VentasDeBoletos.IdVentaBoleto]
+  IdTarifaVuelo int [not null, ref: > TarifasDeVuelos.IdTarifaVuelo]
+  IdAsiento int [ref: > Asientos.IdAsiento]
+  CodigoBoleto varchar(40) [not null, unique]
+  FechaEmision datetime2 [not null]
+  PrecioPactado decimal(19,4) [not null, check: `PrecioPactado >= 0`]
+  Note: 'El vuelo se obtiene de TarifasDeVuelos y debe coincidir con el de VentasDeBoletos. PrecioPactado es el precio neto efectivamente acordado, no una copia obligatoria del precio de referencia actual. Asiento opcional; compatibilidad y no duplicacion se controlan en el complemento SQL.'
+  ~Auditoria
+}
+
+Table CheckIns {
+  IdCheckIn int [pk, increment]
+  IdBoleto int [not null, unique, ref: - Boletos.IdBoleto]
+  IdTipoCheckIn int [not null, ref: > TiposDeCheckIns.IdTipoCheckIn]
+  FechaHoraCheckIn datetime2 [not null]
+  CodigoEmbarque varchar(50) [not null, unique]
+  Observaciones varchar(250)
+  Note: 'Registro de check-in: identifica el boleto y la identificacion presentada; agrupa equipaje personal en Equipajes. La identificacion debe pertenecer al pasajero del boleto. Documentaciones especiales se vinculan por separado al boleto.'
+  IdIdentificacionPasajero int [not null, ref: > IdentificacionesDePasajeros.IdIdentificacionPasajero]
+  IdentidadVerificada bit [not null, default: 0]
+  ~Auditoria
+}
+
+Table FiltrosDeSeguridad {
+  IdFiltroSeguridad int [pk, increment]
+  IdPasajero int [not null, ref: > Pasajeros.IdPasajero]
+  FechaHoraRevision datetime2 [not null]
+  Resultado varchar(40) [not null]
+  Observaciones varchar(400)
+  ~Auditoria
+  Note: 'Regla adoptada: se propone como evento de revision por pasajero, no como instalacion fisica.'
+}
+
+Table Migraciones {
+  IdMigracion int [pk, increment]
+  IdPasajero int [not null, ref: > Pasajeros.IdPasajero]
+  FechaHoraControl datetime2 [not null]
+  TipoMovimiento varchar(20) [not null]
+  Resultado varchar(40) [not null]
+  Observaciones varchar(400)
+  ~Auditoria
+  Note: 'Regla adoptada: cardinalidad propuesta Pasajeros 1:N Migraciones.'
+}
+
+Table Aseguradoras {
+  IdAseguradora int [pk, increment]
+  IdTipoAseguradora int [not null, ref: > TiposDeAseguradoras.IdTipoAseguradora]
+  Nombre varchar(160) [not null]
+  Telefono varchar(25)
+  Correo varchar(150)
+  Direccion varchar(250)
+  ~Auditoria
+}
+
+Table PolizasDeSeguros {
+  IdPolizaSeguro int [pk, increment]
+  IdBoleto int [not null, ref: > Boletos.IdBoleto]
+  IdAseguradora int [not null, ref: > Aseguradoras.IdAseguradora]
+  NumeroPoliza varchar(60) [not null]
+  VigenciaInicio datetime2 [not null]
+  VigenciaFin datetime2 [not null]
+  Cobertura varchar(500)
+  Prima decimal(19,4) [not null, check: `Prima >= 0`]
+  indexes {
+    (IdAseguradora, NumeroPoliza) [unique]
+  }
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  ~Auditoria
+  Note: 'Regla adoptada: se propone Boletos 1:N PolizasDeSeguros; conexion confirmada, cardinalidad pendiente.'
+}
+
+Table Pagos {
+  IdPago int [pk, increment]
+  IdTipoPago int [not null, ref: > TiposDePagos.IdTipoPago]
+  FechaHoraPago datetime2 [not null]
+  Monto decimal(19,4) [not null, check: `Monto > 0`]
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  Referencia varchar(100)
+  EstadoPago varchar(30) [not null, default: 'REGISTRADO']
+  ~Auditoria
+  Note: 'Un pago puede cubrir varias VentasDeBoletos. Validar que los importes asignados no excedan el pago.'
+}
+
+Table Facturas {
+  IdFactura int [pk, increment]
+  IdDatosFiscales int [not null, ref: > DatosFiscales.IdDatosFiscales]
+  Folio varchar(40) [not null, unique]
+  FechaHoraEmision datetime2 [not null]
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  IdVenta int [not null, unique, ref: - Ventas.IdVenta]
+  Note: 'Cada factura pertenece a una venta; una venta confirmada debe tener exactamente una factura. El receptor fiscal es una eleccion de facturacion, no necesariamente los datos actuales del comprador. Consultar vTotalesDeFacturas.'
+  ~Auditoria
+}
+
+Table VentasDeBoletos {
+  IdVentaBoleto int [pk, increment]
+  IdVuelo int [not null, ref: > Vuelos.IdVuelo]
+  IdPago int [not null, ref: > Pagos.IdPago]
+  IdVenta int [not null, unique, ref: - Ventas.IdVenta]
+  Note: 'Subtipo disjunto de Ventas. Una venta agrupa boletos de un vuelo. IdPago referencia el pago que puede cubrir varias ventas. El comprador se obtiene mediante Ventas.IdCliente.'
+  ~Auditoria
+}
+
+Table Aduanas {
+  IdAduana int [pk, increment]
+  IdTerminal int [not null, ref: > Terminales.IdTerminal]
+  Nombre varchar(100) [not null]
+  Ubicacion varchar(160)
+  DeclaracionAduanera varchar(500)
+  HorarioAtencion varchar(100)
+  ~Auditoria
+}
+
+Table Estacionamientos {
+  IdEstacionamiento int [pk, increment]
+  IdAeropuerto int [not null, ref: > Aeropuertos.IdAeropuerto]
+  IdTipoEstacionamiento int [not null, ref: > TiposDeEstacionamientos.IdTipoEstacionamiento]
+  Nombre varchar(100) [not null]
+  Ubicacion varchar(200)
+  CapacidadVehiculos int [not null, check: `CapacidadVehiculos > 0`]
+  ~Auditoria
+}
+
+Table UsosDeEstacionamientos {
+  IdUsoEstacionamiento int [pk, increment]
+  IdPasajero int [not null, ref: > Pasajeros.IdPasajero]
+  IdEstacionamiento int [not null, ref: > Estacionamientos.IdEstacionamiento]
+  PlacaVehiculo varchar(20) [not null]
+  FechaHoraEntrada datetime2 [not null]
+  FechaHoraSalida datetime2
+  ImporteCobrado decimal(19,4)
+  checks {
+    `FechaHoraSalida IS NULL OR FechaHoraSalida >= FechaHoraEntrada`
+  }
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  ~Auditoria
+  Note: 'Regla adoptada: tabla asociativa propuesta entre Pasajeros y Estacionamientos.'
+}
+
+Table AbonosDeEstacionamientos {
+  IdAbonoEstacionamiento int [pk, increment]
+  IdPasajero int [not null, ref: > Pasajeros.IdPasajero]
+  IdEstacionamiento int [not null, ref: > Estacionamientos.IdEstacionamiento]
+  FechaInicio date [not null]
+  FechaFin date [not null]
+  Importe decimal(19,4) [not null, check: `Importe >= 0`]
+  NumeroAbono varchar(40) [not null, unique]
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  ~Auditoria
+  Note: 'Conexiones confirmadas con Pasajeros y Estacionamientos; no tiene FK a ReservasDeEstacionamientos. REVISAR sus cardinalidades 1:N propuestas.'
+}
+
+Table TarifasDeEstacionamientos {
+  IdTarifaEstacionamiento int [pk, increment]
+  IdEstacionamiento int [not null, ref: > Estacionamientos.IdEstacionamiento]
+  Nombre varchar(80) [not null]
+  UnidadCobro varchar(20) [not null]
+  Importe decimal(19,4) [not null, check: `Importe >= 0`]
+  VigenciaInicio date [not null]
+  VigenciaFin date
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  ~Auditoria
+  Note: 'Regla adoptada: Estacionamientos 1:N TarifasDeEstacionamientos.'
+}
+
+Table AccesosDeEstacionamientos {
+  IdAccesoEstacionamiento int [pk, increment]
+  IdEstacionamiento int [not null, ref: > Estacionamientos.IdEstacionamiento]
+  Nombre varchar(80) [not null]
+  TipoAcceso varchar(20) [not null]
+  Ubicacion varchar(160)
+  ~Auditoria
+  Note: 'Regla adoptada: cardinalidad 1:N propuesta.'
+}
+
+Table ConveniosDeEstacionamientos {
+  IdConvenioEstacionamiento int [pk, increment]
+  IdEstacionamiento int [not null, ref: > Estacionamientos.IdEstacionamiento]
+  Nombre varchar(120) [not null]
+  Contraparte varchar(180) [not null]
+  FechaInicio date [not null]
+  FechaFin date
+  PorcentajeDescuento decimal(5,2) [not null, default: 0, check: `PorcentajeDescuento BETWEEN 0 AND 100`]
+  Condiciones varchar(500)
+  ~Auditoria
+  Note: 'Regla adoptada: cardinalidad propuesta desde Estacionamientos.'
+}
+
+Table Transportes {
+  IdTransporte int [pk, increment]
+  IdTipoTransporte int [not null, ref: > TiposDeTransportes.IdTipoTransporte]
+  Placa varchar(20) [not null]
+  Marca varchar(60)
+  Modelo varchar(80)
+  CapacidadPasajeros int [not null, check: `CapacidadPasajeros > 0`]
+  NumeroEconomico varchar(30)
+  IdPaisRegistro int [not null, ref: > Paises.IdPais]
+  indexes {
+    (IdPaisRegistro, Placa) [unique]
+  }
+  ~Auditoria
+  Note: 'Cada fila representa un vehiculo.'
+}
+
+Table Conductores {
+  IdConductor int [pk, increment]
+  IdTransporte int [not null, ref: > Transportes.IdTransporte]
+  NombreCompleto varchar(180) [not null]
+  NumeroLicencia varchar(50) [not null]
+  VencimientoLicencia date [not null]
+  Telefono varchar(25)
+  IdPaisEmisor int [not null, ref: > Paises.IdPais]
+  AutoridadEmisora varchar(100) [not null]
+  indexes {
+    (IdPaisEmisor, AutoridadEmisora, NumeroLicencia) [unique]
+  }
+  ~Auditoria
+  Note: 'Regla adoptada: se conserva la propuesta de un transporte con varios conductores; no conserva historial de reasignaciones.'
+}
+
+Table RutasDeTransportes {
+  IdRutaTransporte int [pk, increment]
+  IdAeropuerto int [not null, ref: > Aeropuertos.IdAeropuerto]
+  Nombre varchar(120) [not null]
+  Origen varchar(160) [not null]
+  Destino varchar(160) [not null]
+  DuracionMinutos int
+  DistanciaKm decimal(9,2)
+  ~Auditoria
+  Note: 'Regla adoptada: conexion y cardinalidad con Aeropuertos.'
+}
+
+Table ParadasDeTransportes {
+  IdParadaTransporte int [pk, increment]
+  IdRutaTransporte int [not null, ref: > RutasDeTransportes.IdRutaTransporte]
+  IdCiudad int [not null, ref: > Ciudades.IdCiudad]
+  Nombre varchar(120) [not null]
+  Direccion varchar(250)
+  Orden smallint [not null]
+  indexes {
+    (IdRutaTransporte, Orden) [unique]
+  }
+  ~Auditoria
+  Note: 'Se conserva una ruta por parada; compartir una parada entre rutas requeriria revisar el modelo.'
+}
+
+Table TarifasDeTransportes {
+  IdTarifaTransporte int [pk, increment]
+  IdRutaTransporte int [not null, ref: > RutasDeTransportes.IdRutaTransporte]
+  Nombre varchar(80) [not null]
+  Precio decimal(19,4) [not null, check: `Precio >= 0`]
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  VigenciaInicio date [not null]
+  VigenciaFin date
+  ~Auditoria
+}
+
+Table ServiciosDeTransportes {
+  IdServicioTransporte int [pk, increment]
+  IdTransporte int [not null, ref: > Transportes.IdTransporte]
+  IdRutaTransporte int [not null, ref: > RutasDeTransportes.IdRutaTransporte]
+  SalidaProgramada datetime2 [not null]
+  LlegadaProgramada datetime2
+  EstadoServicio varchar(30) [not null, default: 'PROGRAMADO']
+  Observaciones varchar(300)
+  ~Auditoria
+  Note: 'Viaje en fecha y horario determinados. Regla adoptada para las cardinalidades con Transportes y RutasDeTransportes.'
+}
+
+Table AutorizacionesDeTransportes {
+  IdAutorizacionTransporte int [pk, increment]
+  IdTransporte int [not null, ref: > Transportes.IdTransporte]
+  IdAeropuerto int [not null, ref: > Aeropuertos.IdAeropuerto]
+  NumeroAutorizacion varchar(50) [not null]
+  FechaInicio date [not null]
+  FechaFin date [not null]
+  Observaciones varchar(300)
+  indexes {
+    (IdAeropuerto, NumeroAutorizacion) [unique]
+  }
+  ~Auditoria
+  Note: 'Regla adoptada: conexion con Aeropuertos.'
+}
+
+Table AgenciasDeViajes {
+  IdAgenciaViaje int [pk, increment]
+  Nombre varchar(160) [not null]
+  RFC varchar(20)
+  Telefono varchar(25)
+  Correo varchar(150)
+  Direccion varchar(250)
+  ~Auditoria
+}
+
+Table Sucursales {
+  IdSucursal int [pk, increment]
+  IdAgenciaViaje int [not null, ref: > AgenciasDeViajes.IdAgenciaViaje]
+  IdAeropuerto int [not null, ref: > Aeropuertos.IdAeropuerto]
+  Nombre varchar(100) [not null]
+  Ubicacion varchar(200)
+  Telefono varchar(25)
+  ~Auditoria
+}
+
+Table AgentesDeViajes {
+  IdAgenteViaje int [pk, increment]
+  IdSucursal int [not null, ref: > Sucursales.IdSucursal]
+  NombreCompleto varchar(180) [not null]
+  Correo varchar(150)
+  Telefono varchar(25)
+  ~Auditoria
+}
+
+Table PaquetesDeViajes {
+  IdPaqueteViaje int [pk, increment]
+  IdAgenciaViaje int [not null, ref: > AgenciasDeViajes.IdAgenciaViaje]
+  Nombre varchar(140) [not null]
+  Descripcion varchar(600)
+  Precio decimal(19,4) [not null, check: `Precio >= 0`]
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  DuracionDias int
+  ~Auditoria
+}
+
+Table ReservasDeAgencias {
+  IdReservaAgencia int [pk, increment]
+  IdPasajero int [not null, ref: > Pasajeros.IdPasajero]
+  IdAgenteViaje int [not null, ref: > AgentesDeViajes.IdAgenteViaje]
+  IdPaqueteViaje int [ref: > PaquetesDeViajes.IdPaqueteViaje]
+  Folio varchar(40) [not null, unique]
+  FechaHoraReserva datetime2 [not null]
+  EstadoReserva varchar(30) [not null, default: 'PENDIENTE']
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  ~Auditoria
+  Note: 'Regla adoptada: conexion Pasajeros-ReservasDeAgencias. El paquete es opcional como propuesta.'
+}
+
+Table DetallesDeReservas {
+  IdDetalleReserva int [pk, increment]
+  IdReservaAgencia int [not null, ref: > ReservasDeAgencias.IdReservaAgencia]
+  IdVuelo int [not null, ref: > Vuelos.IdVuelo]
+  Cantidad int [not null, check: `Cantidad > 0`]
+  PrecioUnitario decimal(19,4) [not null, check: `PrecioUnitario >= 0`]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Regla adoptada: el extremo de la linea entre DetallesDeReservas y Vuelos.'
+}
+
+Table ConveniosDeAgenciasConAerolineas {
+  IdConvenioAgenciaAerolinea int [pk, increment]
+  IdAgenciaViaje int [not null, ref: > AgenciasDeViajes.IdAgenciaViaje]
+  IdAerolinea int [not null, ref: > Aerolineas.IdAerolinea]
+  FechaInicio date [not null]
+  FechaFin date
+  PorcentajeComision decimal(5,2) [not null, check: `PorcentajeComision BETWEEN 0 AND 100`]
+  Condiciones varchar(500)
+  ~Auditoria
+  Note: 'Regla adoptada: confirmar los dos extremos propuestos del convenio.'
+}
+
+Table ComisionesDeAgencias {
+  IdComisionAgencia int [pk, increment]
+  IdConvenioAgenciaAerolinea int [not null, ref: > ConveniosDeAgenciasConAerolineas.IdConvenioAgenciaAerolinea]
+  IdVentaBoleto int [not null, ref: > VentasDeBoletos.IdVentaBoleto]
+  FechaHoraComision datetime2 [not null]
+  PorcentajeAplicado decimal(5,2) [not null, check: `PorcentajeAplicado BETWEEN 0 AND 100`]
+  BaseComision decimal(19,4) [not null, check: `BaseComision >= 0`]
+  Note: 'BaseComision es el importe elegible para comision y no necesariamente el total facturado. PorcentajeAplicado es una condicion historica que puede negociarse por comision.'
+  ~Auditoria
+}
+
+Table ConveniosDeTransportes {
+  IdConvenioTransporte int [pk, increment]
+  IdTransporte int [not null, ref: > Transportes.IdTransporte]
+  IdAgenciaViaje int [not null, ref: > AgenciasDeViajes.IdAgenciaViaje]
+  FechaInicio date [not null]
+  FechaFin date
+  Condiciones varchar(500)
+  DescuentoPorcentaje decimal(5,2) [not null, default: 0, check: `DescuentoPorcentaje BETWEEN 0 AND 100`]
+  ~Auditoria
+}
+
+Table ReservasDeTransportes {
+  IdReservaTransporte int [pk, increment]
+  IdPasajero int [not null, ref: > Pasajeros.IdPasajero]
+  IdServicioTransporte int [not null, ref: > ServiciosDeTransportes.IdServicioTransporte]
+  IdTarifaTransporte int [not null, ref: > TarifasDeTransportes.IdTarifaTransporte]
+  IdReservaAgencia int [ref: > ReservasDeAgencias.IdReservaAgencia]
+  FechaHoraReserva datetime2 [not null]
+  CantidadPasajeros int [not null, check: `CantidadPasajeros > 0`]
+  EstadoReserva varchar(30) [not null, default: 'PENDIENTE']
+  PrecioUnitarioPactado decimal(19,4) [not null, check: `PrecioUnitarioPactado >= 0`]
+  Note: 'Servicio de fecha y horario determinados. La tarifa y el servicio deben referirse a la misma ruta. IdPasajero es el beneficiario y puede diferir del titular de la reserva de agencia.'
+  ~Auditoria
+}
+
+Table ReservasDeEstacionamientos {
+  IdReservaEstacionamiento int [pk, increment]
+  IdPasajero int [not null, ref: > Pasajeros.IdPasajero]
+  IdTarifaEstacionamiento int [not null, ref: > TarifasDeEstacionamientos.IdTarifaEstacionamiento]
+  IdReservaAgencia int [ref: > ReservasDeAgencias.IdReservaAgencia]
+  FechaHoraReserva datetime2 [not null]
+  EntradaPrevista datetime2 [not null]
+  SalidaPrevista datetime2 [not null]
+  EstadoReserva varchar(30) [not null, default: 'PENDIENTE']
+  checks {
+    `SalidaPrevista > EntradaPrevista`
+  }
+  UnidadesCobradas decimal(12,3) [not null, check: `UnidadesCobradas > 0`]
+  PrecioUnitarioPactado decimal(19,4) [not null, check: `PrecioUnitarioPactado >= 0`]
+  Note: 'Estacionamiento derivado de la tarifa. IdPasajero es el beneficiario y puede diferir del titular de la reserva de agencia; esta regla evita inferir una DF inexistente. El total se calcula en una vista.'
+  ~Auditoria
+}
+
+Table Horarios {
+  IdHorario int [pk, increment]
+  Nombre varchar(80) [not null]
+  HoraInicio time [not null]
+  HoraFin time [not null]
+  Descripcion varchar(160)
+  checks {
+    `HoraInicio <> HoraFin`
+  }
+  ~Auditoria
+}
+
+Table Empleados {
+  IdEmpleado int [pk, increment]
+  IdAeropuerto int [not null, ref: > Aeropuertos.IdAeropuerto]
+  IdHorario int [not null, ref: > Horarios.IdHorario]
+  NumeroEmpleado varchar(30) [not null, unique]
+  Nombres varchar(100) [not null]
+  Apellidos varchar(120) [not null]
+  FechaContratacion date [not null]
+  Correo varchar(150)
+  Telefono varchar(25)
+  ~Auditoria
+}
+
+Table Departamentos {
+  IdDepartamento int [pk, increment]
+  Nombre varchar(100) [not null]
+  Descripcion varchar(300)
+  Ubicacion varchar(160)
+  ~Auditoria
+}
+
+Table Puestos {
+  IdPuesto int [pk, increment]
+  Nombre varchar(100) [not null]
+  Descripcion varchar(300)
+  SalarioBase decimal(19,4) [check: `SalarioBase IS NULL OR SalarioBase >= 0`]
+  IdMoneda int [ref: > Monedas.IdMoneda]
+  checks {
+    `(SalarioBase IS NULL AND IdMoneda IS NULL) OR (SalarioBase IS NOT NULL AND IdMoneda IS NOT NULL)`
+  }
+  ~Auditoria
+}
+
+Table DepartamentosPuestos {
+  IdDepartamentoPuesto int [pk, increment]
+  IdDepartamento int [not null, ref: > Departamentos.IdDepartamento]
+  IdPuesto int [not null, ref: > Puestos.IdPuesto]
+  indexes {
+    (IdDepartamento, IdPuesto) [unique]
+  }
+  ~Auditoria
+}
+
+Table EmpleadosPuestos {
+  IdEmpleadoPuesto int [pk, increment]
+  IdEmpleado int [not null, ref: > Empleados.IdEmpleado]
+  IdPuesto int [not null, ref: > Puestos.IdPuesto]
+  FechaInicio date [not null]
+  FechaFin date
+  indexes {
+    (IdEmpleado, IdPuesto, FechaInicio) [unique]
+  }
+  ~Auditoria
+}
+
+Table CredencialesDeEmpleados {
+  IdCredencialEmpleado int [pk, increment]
+  IdEmpleado int [not null, unique, ref: - Empleados.IdEmpleado]
+  NumeroCredencial varchar(50) [not null, unique]
+  FechaEmision date [not null]
+  FechaVencimiento date [not null]
+  ~Auditoria
+  Note: 'La FK unica conserva Empleados-CredencialesDeEmpleados 1:1.'
+}
+
+Table RegistrosDeAccesos {
+  IdRegistroAcceso int [pk, increment]
+  IdCredencialEmpleado int [not null, ref: > CredencialesDeEmpleados.IdCredencialEmpleado]
+  IdZonaRestringida int [not null, ref: > ZonasRestringidas.IdZonaRestringida]
+  FechaHoraAcceso datetime2 [not null]
+  TipoMovimiento varchar(15) [not null]
+  Resultado varchar(30) [not null]
+  ~Auditoria
+}
+
+Table Tripulaciones {
+  IdTripulacion int [pk, increment]
+  IdEmpleado int [not null, ref: > Empleados.IdEmpleado]
+  IdVuelo int [not null, ref: > Vuelos.IdVuelo]
+  Funcion varchar(80) [not null]
+  FechaHoraAsignacion datetime2 [not null]
+  indexes {
+    (IdEmpleado, IdVuelo) [unique]
+  }
+  ~Auditoria
+  Note: 'Cada fila asigna un empleado a un vuelo; respeta Tripulaciones N:1 Empleados y N:1 Vuelos.'
+}
+
+Table Tiendas {
+  IdTienda int [pk, increment]
+  IdAeropuerto int [not null, ref: > Aeropuertos.IdAeropuerto]
+  IdTipoTienda int [not null, ref: > TiposDeTiendas.IdTipoTienda]
+  IdEmpleadoResponsable int [ref: > Empleados.IdEmpleado]
+  Nombre varchar(140) [not null]
+  NumeroLocal varchar(30)
+  Ubicacion varchar(200)
+  Telefono varchar(25)
+  ~Auditoria
+  Note: 'Regla adoptada: la conexion Empleados-Tiendas se propone como responsable de tienda.'
+}
+
+Table Clientes {
+  IdCliente int [pk, increment]
+  IdTipoCliente int [not null, ref: > TiposDeClientes.IdTipoCliente]
+  IdDatosFiscales int [ref: > DatosFiscales.IdDatosFiscales]
+  NombreCompleto varchar(180) [not null]
+  Correo varchar(150)
+  Telefono varchar(25)
+  ~Auditoria
+  Note: 'Puede comprar o usar internet sin ser pasajero. No tiene FK a Pasajeros.'
+}
+
+Table Productos {
+  IdProducto int [pk, increment]
+  IdTipoProducto int [not null, ref: > TiposDeProductos.IdTipoProducto]
+  Codigo varchar(40) [not null, unique]
+  Nombre varchar(140) [not null]
+  Descripcion varchar(300)
+  UnidadMedida varchar(30) [not null]
+  PrecioVenta decimal(19,4) [not null, check: `PrecioVenta >= 0`]
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  ~Auditoria
+}
+
+Table Proveedores {
+  IdProveedor int [pk, increment]
+  IdTipoProveedor int [not null, ref: > TiposDeProveedores.IdTipoProveedor]
+  RazonSocial varchar(180) [not null]
+  RFC varchar(20)
+  Telefono varchar(25)
+  Correo varchar(150)
+  Direccion varchar(250)
+  ~Auditoria
+}
+
+Table ComprasDeProductos {
+  IdCompraProducto int [pk, increment]
+  IdProveedor int [not null, ref: > Proveedores.IdProveedor]
+  Folio varchar(40) [not null, unique]
+  FechaHoraCompra datetime2 [not null]
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  ~Auditoria
+}
+
+Table DetallesDePedidos {
+  IdDetallePedido int [pk, increment]
+  IdTienda int [not null, ref: > Tiendas.IdTienda]
+  IdCompraProducto int [not null, ref: > ComprasDeProductos.IdCompraProducto]
+  FechaHoraAsignacion datetime2 [not null]
+  ImporteAsignado decimal(19,4) [check: `ImporteAsignado IS NULL OR ImporteAsignado >= 0`]
+  Observaciones varchar(300)
+  indexes {
+    (IdTienda, IdCompraProducto) [unique]
+  }
+  ~Auditoria
+  Note: 'Distribuye una compra entre tiendas. El reparto de unidades por producto necesita una decision posterior; esta tabla registra el destino global de cada compra.'
+}
+
+Table DetallesDeComprasDeProductos {
+  IdDetalleCompraProducto int [pk, increment]
+  IdCompraProducto int [not null, ref: > ComprasDeProductos.IdCompraProducto]
+  IdProducto int [not null, ref: > Productos.IdProducto]
+  Cantidad decimal(12,3) [not null, check: `Cantidad > 0`]
+  CostoUnitario decimal(19,4) [not null, check: `CostoUnitario >= 0`]
+  Descuento decimal(19,4) [not null, default: 0, check: `Descuento >= 0`]
+  ~Auditoria
+}
+
+Table VentasDeProductos {
+  IdVentaProducto int [pk, increment]
+  IdVenta int [not null, unique, ref: - Ventas.IdVenta]
+  Note: 'Subtipo disjunto de Ventas. Tiendas no se agrega aqui porque esa conexion no fue confirmada; la normalizacion no resuelve por si sola ese alcance operativo.'
+  ~Auditoria
+}
+
+Table DetallesDeVentasDeProductos {
+  IdDetalleVentaProducto int [pk, increment]
+  IdVentaProducto int [not null, ref: > VentasDeProductos.IdVentaProducto]
+  IdProducto int [not null, ref: > Productos.IdProducto]
+  Cantidad decimal(12,3) [not null, check: `Cantidad > 0`]
+  PrecioUnitario decimal(19,4) [not null, check: `PrecioUnitario >= 0`]
+  Descuento decimal(19,4) [not null, default: 0, check: `Descuento >= 0`]
+  ~Auditoria
+}
+
+Table DetallesDeFacturas {
+  IdDetalleFactura int [pk, increment]
+  IdFactura int [not null, ref: > Facturas.IdFactura]
+  NumeroLinea int [not null]
+  Descripcion varchar(300) [not null]
+  Cantidad decimal(12,3) [not null, check: `Cantidad > 0`]
+  PrecioUnitario decimal(19,4) [not null, check: `PrecioUnitario >= 0`]
+  Descuento decimal(19,4) [not null, default: 0, check: `Descuento >= 0`]
+  indexes {
+    (IdFactura, NumeroLinea) [unique]
+  }
+  ~Auditoria
+}
+
+Table NotasDeCreditos {
+  IdNotaCredito int [pk, increment]
+  IdFactura int [not null, ref: > Facturas.IdFactura]
+  Folio varchar(40) [not null, unique]
+  FechaHoraEmision datetime2 [not null]
+  Motivo varchar(300) [not null]
+  ~Auditoria
+}
+
+Table DetallesDeNotasDeCreditos {
+  IdDetalleNotaCredito int [pk, increment]
+  IdNotaCredito int [not null, ref: > NotasDeCreditos.IdNotaCredito]
+  IdDetalleFactura int [not null, ref: > DetallesDeFacturas.IdDetalleFactura]
+  Cantidad decimal(12,3) [not null, check: `Cantidad > 0`]
+  Descripcion varchar(300)
+  indexes {
+    (IdNotaCredito, IdDetalleFactura) [unique]
+  }
+  Note: 'Se acredita una cantidad al precio neto proporcional del detalle original. Descripcion es una observacion libre del abono, no una copia obligatoria de la descripcion facturada. Los abonos no pueden exceder la cantidad original.'
+  ~Auditoria
+}
+
+Table Impuestos {
+  IdImpuesto int [pk, increment]
+  Nombre varchar(80) [not null]
+  Tasa decimal(9,6) [not null, check: `Tasa >= 0`]
+  Descripcion varchar(250)
+  ~Auditoria
+}
+
+Table ImpuestosDeDetallesDeFacturas {
+  IdImpuestoDetalleFactura int [pk, increment]
+  IdDetalleFactura int [not null, ref: > DetallesDeFacturas.IdDetalleFactura]
+  IdImpuesto int [not null, ref: > Impuestos.IdImpuesto]
+  BaseGravable decimal(19,4) [not null, check: `BaseGravable >= 0`]
+  TasaAplicada decimal(9,6) [not null, check: `TasaAplicada >= 0`]
+  indexes {
+    (IdDetalleFactura, IdImpuesto) [unique]
+  }
+  Note: 'BaseGravable se declara independiente por impuesto (pueden existir bases distintas en una linea). TasaAplicada es la tasa historica acordada, no depende de la tasa de referencia actual. Importe no se almacena.'
+  ~Auditoria
+}
+
+Table ContratosDeTelecomunicaciones {
+  IdContratoTelecomunicaciones int [pk, increment]
+  IdAeropuerto int [not null, ref: > Aeropuertos.IdAeropuerto]
+  IdProveedor int [not null, ref: > Proveedores.IdProveedor]
+  NumeroContrato varchar(60) [not null]
+  FechaInicio date [not null]
+  FechaFin date
+  ImporteMensual decimal(19,4) [not null, check: `ImporteMensual >= 0`]
+  Condiciones varchar(500)
+  indexes {
+    (IdProveedor, NumeroContrato) [unique]
+  }
+  IdMoneda int [not null, ref: > Monedas.IdMoneda]
+  ~Auditoria
+}
+
+Table LineasTelefonicas {
+  IdLineaTelefonica int [pk, increment]
+  IdContratoTelecomunicaciones int [not null, ref: > ContratosDeTelecomunicaciones.IdContratoTelecomunicaciones]
+  NumeroLinea varchar(30) [not null, unique]
+  TipoLinea varchar(40) [not null]
+  FechaActivacion date [not null]
+  ~Auditoria
+}
+
+Table Telefonos {
+  IdTelefono int [pk, increment]
+  IdLineaTelefonica int [not null, ref: > LineasTelefonicas.IdLineaTelefonica]
+  IdTerminal int [not null, ref: > Terminales.IdTerminal]
+  IdDepartamento int [ref: > Departamentos.IdDepartamento]
+  NumeroInventario varchar(40) [not null, unique]
+  Extension varchar(15)
+  Ubicacion varchar(180)
+  MarcaModelo varchar(100)
+  ~Auditoria
+  Note: 'Regla adoptada: cardinalidades con LineasTelefonicas y Departamentos.'
+}
+
+Table Llamadas {
+  IdLlamada int [pk, increment]
+  IdTelefono int [not null, ref: > Telefonos.IdTelefono]
+  NumeroDestino varchar(30) [not null]
+  FechaHoraInicio datetime2 [not null]
+  FechaHoraFin datetime2
+  TipoLlamada varchar(30)
+  Costo decimal(19,4) [check: `Costo IS NULL OR Costo >= 0`]
+  ~Auditoria
+}
+
+Table RedesDeInternet {
+  IdRedInternet int [pk, increment]
+  IdContratoTelecomunicaciones int [not null, ref: > ContratosDeTelecomunicaciones.IdContratoTelecomunicaciones]
+  Nombre varchar(100) [not null]
+  TipoRed varchar(20) [not null]
+  AnchoBandaMbps decimal(10,2) [not null, check: `AnchoBandaMbps > 0`]
+  RangoIP varchar(50)
+  ~Auditoria
+}
+
+Table PuntosDeAcceso {
+  IdPuntoAcceso int [pk, increment]
+  IdRedInternet int [not null, ref: > RedesDeInternet.IdRedInternet]
+  IdTerminal int [not null, ref: > Terminales.IdTerminal]
+  Nombre varchar(80) [not null]
+  DireccionMAC varchar(17) [not null, unique]
+  Ubicacion varchar(200)
+  CapacidadConexiones int [not null, check: `CapacidadConexiones > 0`]
+  ~Auditoria
+}
+
+Table PoliticasDeAccesos {
+  IdPoliticaAcceso int [pk, increment]
+  IdRedInternet int [not null, ref: > RedesDeInternet.IdRedInternet]
+  Nombre varchar(100) [not null]
+  DuracionMaximaMinutos int
+  VelocidadMaximaMbps decimal(10,2)
+  RequiereAutenticacion bit [not null, default: 1]
+  Descripcion varchar(400)
+  ~Auditoria
+  Note: 'Regla adoptada: cardinalidad propuesta RedesDeInternet 1:N PoliticasDeAccesos.'
+}
+
+Table SesionesDeInternet {
+  IdSesionInternet int [pk, increment]
+  IdCliente int [not null, ref: > Clientes.IdCliente]
+  IdPuntoAcceso int [not null, ref: > PuntosDeAcceso.IdPuntoAcceso]
+  IdPoliticaAcceso int [not null, ref: > PoliticasDeAccesos.IdPoliticaAcceso]
+  FechaHoraInicio datetime2 [not null]
+  FechaHoraFin datetime2
+  DireccionIP varchar(45)
+  MACDispositivo varchar(17)
+  ConsumoMB decimal(14,3) [not null, default: 0, check: `ConsumoMB >= 0`]
+  ~Auditoria
+  Note: 'Regla adoptada: cardinalidad Clientes 1:N SesionesDeInternet. Validar que politica y punto de acceso pertenezcan a la misma red.'
+}
+
+Table DefinicionesDePermisos {
+  IdDefinicionPermiso int [pk, increment]
+  Codigo varchar(80) [not null, unique]
+  Nombre varchar(100) [not null]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Un codigo tiene un significado global: regla adoptada pendiente de confirmacion expresa.'
+}
+
+Table DetallesDeCambios {
+  IdDetalleCambio int [pk, increment]
+  IdCambio int [not null, ref: > BitacorasDeCambios.IdCambio]
+  NombreColumna varchar(128) [not null]
+  ValorAnterior nvarchar(max)
+  ValorNuevo nvarchar(max)
+  indexes {
+    (IdCambio, NombreColumna) [unique]
+  }
+  ~Auditoria
+  Note: 'Un valor escalar anterior y nuevo por atributo; no guardar listas ni objetos anidados como sustituto de relaciones.'
+}
+
+Table Ventas {
+  IdVenta int [pk, increment]
+  IdCliente int [not null, ref: > Clientes.IdCliente]
+  FechaHoraVenta datetime2 [not null]
+  EstadoVenta varchar(15) [not null, default: 'BORRADOR', check: `EstadoVenta IN ('BORRADOR', 'CONFIRMADA', 'ANULADA')`]
+  ~Auditoria
+  Note: 'Supertipo de VentasDeBoletos y VentasDeProductos. Especializacion disjunta y total al confirmar; BORRADOR es un estado transitorio. No unifica Clientes con Pasajeros.'
+}
+
+Table DiasDeSemanas {
+  IdDiaSemana int [pk, increment]
+  Numero tinyint [not null, unique, check: `Numero BETWEEN 1 AND 7`]
+  Nombre varchar(12) [not null, unique]
+  ~Auditoria
+  Note: 'Numero ISO: lunes=1 a domingo=7. Cada fila representa un dia; no guardar una lista en Horarios.'
+}
+
+Table HorariosDias {
+  IdHorarioDia int [pk, increment]
+  IdHorario int [not null, ref: > Horarios.IdHorario]
+  IdDiaSemana int [not null, ref: > DiasDeSemanas.IdDiaSemana]
+  indexes {
+    (IdHorario, IdDiaSemana) [unique]
+  }
+  ~Auditoria
+  Note: 'Tabla asociativa que representa los dias aplicables a cada horario.'
+}
+
+Table CodigosPostales {
+  IdCodigoPostal int [pk, increment]
+  IdCiudad int [not null, ref: > Ciudades.IdCiudad]
+  Codigo varchar(15) [not null]
+  indexes {
+    (IdCiudad, Codigo) [unique]
+  }
+  ~Auditoria
+  Note: 'Una ciudad admite varios codigos postales. No se supone que un codigo determine globalmente una ciudad o un pais.'
+}
+
+Table Monedas {
+  IdMoneda int [pk, increment]
+  CodigoISO3 char(3) [not null, unique]
+  Nombre varchar(80) [not null]
+  Decimales tinyint [not null, check: `Decimales BETWEEN 0 AND 4`]
+  ~Auditoria
+  Note: 'Monedas admitidas. Codigos y precision se consideran inmutables una vez usados. La carga futura podra incluir MXN, USD, EUR, CAD y otras monedas.'
+}
+
+// No hay FKs compuestas que reintroduzcan IdVuelo o TipoVenta redundantes.
+// La consistencia entre venta, tarifa, avion y boleto se valida con triggers.
+// Consultar Complemento_Normalizado_SQLServer.sql y Memoria_Normalizacion.
+
+
+Table TiposDeIdentificaciones {
+  IdTipoIdentificacion int [pk, increment]
+  Nombre varchar(80) [not null, unique]
+  Descripcion varchar(250)
+  ~Auditoria
+  Note: 'Tipos de identificacion personal presentada: pasaporte, identificacion oficial, permiso de residencia.'
+}
+
+Table IdentificacionesDePasajeros {
+  IdIdentificacionPasajero int [pk, increment]
+  IdPasajero int [not null, ref: > Pasajeros.IdPasajero]
+  IdTipoIdentificacion int [not null, ref: > TiposDeIdentificaciones.IdTipoIdentificacion]
+  IdPaisEmisor int [not null, ref: > Paises.IdPais]
+  AutoridadEmisora varchar(100) [not null]
+  NumeroIdentificacion varchar(60) [not null]
+  FechaExpedicion date
+  FechaVencimiento date
+  indexes {
+    (IdTipoIdentificacion, IdPaisEmisor, AutoridadEmisora, NumeroIdentificacion) [unique]
+  }
+  checks {
+    `FechaVencimiento IS NULL OR FechaExpedicion IS NULL OR FechaVencimiento > FechaExpedicion`
+  }
+  ~Auditoria
+  Note: 'Datos de identificacion personal independientes del equipaje y de mascotas o paquetes. Una identificacion puede presentarse en varios check-ins del mismo pasajero; no repetir sus atributos en cada check-in.'
+}

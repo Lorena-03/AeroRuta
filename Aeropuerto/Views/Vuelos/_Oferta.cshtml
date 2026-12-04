@@ -1,0 +1,59 @@
+@model Oferta
+@{
+    var salida = HorasDelPortal.Local(Model.Salida, Model.ZonaOrigen);
+    var llegada = HorasDelPortal.Local(Model.Llegada, Model.ZonaDestino);
+    var minutos = Math.Max(0, (int)(Model.Llegada - Model.Salida).TotalMinutes);
+    var duracion = minutos < 60 ? $"{minutos} min" : $"{minutos / 60} h {minutos % 60:00} min";
+    var escalas = Model.Escalas.Length switch
+    {
+        0 => "Directo",
+        1 => $"1 escala en {Model.Escalas[0].Lugar}",
+        _ => $"{Model.Escalas.Length} escalas en {string.Join(", ", Model.Escalas.Select(e => e.Lugar))}"
+    };
+}
+<div class="offer-main">
+    <p><strong>@Model.Aerolinea</strong></p>
+    <div class="offer-route">
+        <div>
+            <span>Salida · @Model.OrigenIata</span>
+            <strong>@salida.ToString("HH:mm")</strong>
+            <small title="@HorasDelPortal.Nombre(Model.ZonaOrigen)">UTC@(salida.ToString("zzz"))</small>
+        </div>
+        <span class="route-track" aria-hidden="true">✈</span>
+        <div>
+            <span>
+                Llegada · @Model.DestinoIata
+                @if (llegada.Date != salida.Date)
+                {
+                    <text> · @llegada.ToString("dd/MM")</text>
+                }
+            </span>
+            <strong>@llegada.ToString("HH:mm")</strong>
+            <small title="@HorasDelPortal.Nombre(Model.ZonaDestino)">UTC@(llegada.ToString("zzz"))</small>
+        </div>
+    </div>
+    <p><strong>@escalas</strong><span class="muted"> · @duracion</span></p>
+    @foreach (var tramo in Model.Tramos)
+    {
+        <partial name="_Abordaje" model="(tramo.OrigenIata, tramo.Abordaje)" />
+    }
+    @if (Model.EsBajoDemanda)
+    {
+        <p class="muted">
+            Bajo demanda · horario generado
+            @if (Model.SeleccionBajoDemanda is null)
+            {
+                <text> · @Model.Numero</text>
+            }
+        </p>
+    }
+    else
+    {
+        <p class="muted">@Model.Numero</p>
+    }
+    <p><strong>@Model.TarifaNombre</strong></p>
+</div>
+<div class="offer-price">
+    <strong>@Model.Precio.ToString("N2") @Model.Moneda</strong>
+    <span>por pasajero</span>
+</div>

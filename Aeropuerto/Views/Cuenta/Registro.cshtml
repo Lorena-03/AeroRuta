@@ -1,0 +1,27 @@
+@model Registro
+@{
+    ViewData["Title"] = "Crear una cuenta";
+}
+<section class="shell page account-page">
+    <div class="panel account-layout">
+        <div class="form-panel account">
+            <h1>Crea tu cuenta</h1>
+            <form asp-action="Registro" method="post">
+                <input asp-for="Motor" type="hidden">
+                <div asp-validation-summary="All" class="validation" role="status"></div>
+                <div class="field"><label asp-for="Nombres"></label><input asp-for="Nombres" autocomplete="given-name" maxlength="80" required></div>
+                <div class="field"><label asp-for="Apellidos"></label><input asp-for="Apellidos" autocomplete="family-name" maxlength="80" required></div>
+                <div class="field"><label asp-for="Correo"></label><input asp-for="Correo" type="email" autocomplete="email" maxlength="120" required></div>
+                <div class="field"><label asp-for="Usuario"></label><input asp-for="Usuario" autocomplete="username" maxlength="50" required></div>
+                <div class="field">
+                    <label asp-for="Contrasena"></label>
+                    <input asp-for="Contrasena" autocomplete="new-password" minlength="10" maxlength="128" aria-describedby="requisito-contrasena" required>
+                    <small id="requisito-contrasena">Al menos 10 caracteres</small>
+                </div>
+                <button class="button primary" type="submit">Crear cuenta de cliente</button>
+            </form>
+            <p><a asp-action="Inicio">Volver a iniciar sesión</a></p>
+        </div>
+        <div class="account-art" aria-hidden="true"></div>
+    </div>
+</section>

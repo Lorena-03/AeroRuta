@@ -1,0 +1,68 @@
+@model PasoEquipaje
+@{
+    ViewData["Title"] = "Equipaje";
+    var moneda = Model.Trayectos[0].Moneda;
+}
+<section class="shell page">
+    <h1>Equipaje</h1>
+    <p class="muted">Elige el equipaje adicional de cada pasajero antes de continuar a los asientos.</p>
+    <form class="panel form-panel baggage-form" asp-action="Equipaje" method="post">
+        <div asp-validation-summary="All" class="validation" role="status"></div>
+        <input asp-for="Datos.Cotizacion" type="hidden">
+        @for (var i = 0; i < Model.Datos.Pasajeros.Count; i++)
+        {
+            <fieldset class="passenger">
+                <legend>Pasajero @(i + 1)</legend>
+                @for (var trayecto = 0; trayecto < Model.Trayectos.Length; trayecto++)
+                {
+                    var oferta = Model.Trayectos[trayecto];
+                    var direccion = trayecto == 0 ? "Ida" : "Regreso";
+                    var campo = Html.NameFor(m => m.Datos.Pasajeros[i].Trayectos[trayecto]);
+                    var seleccion = Model.Datos.Pasajeros[i].Trayectos[trayecto];
+                    var condiciones = oferta.Tramos.Where(t => !string.IsNullOrWhiteSpace(t.Condiciones))
+                        .Select(t => $"{t.TarifaNombre} · {t.Condiciones}").Distinct();
+                    <section class="booking-leg">
+                        <h3>@direccion · @oferta.OrigenIata – @oferta.DestinoIata</h3>
+                        @if (oferta.Tramos.Length > 1)
+                        {
+                            <p class="muted">El equipaje adicional cubre todos los tramos de este trayecto y se cobra una sola vez.</p>
+                        }
+                        @foreach (var condicion in condiciones)
+                        {
+                            <p class="muted">@condicion</p>
+                        }
+                        <p class="notice"><strong>Equipaje de mano incluido</strong> · Sin costo</p>
+                        <fieldset class="baggage-options">
+                            <legend>Equipaje adicional</legend>
+                            <div class="baggage-grid">
+                                <label class="baggage-card">
+                                    <input type="radio" name="@campo" value="" checked="@(seleccion is null)" required>
+                                    <span class="baggage-art baggage-art-none" aria-hidden="true"><span></span></span>
+                                    <span class="baggage-card-title">Sin equipaje adicional</span>
+                                    <span class="baggage-card-price">Sin costo</span>
+                                </label>
+                                @foreach (var extra in Model.Opciones)
+                                {
+                                    var pesoEnNombre = extra.Nombre.EndsWith("kg+", StringComparison.OrdinalIgnoreCase);
+                                    var dibujo = pesoEnNombre ? "extra"
+                                        : extra.Nombre.StartsWith("Mochila", StringComparison.OrdinalIgnoreCase) ? "backpack" : "suitcase";
+                                    <label class="baggage-card">
+                                        <input type="radio" name="@campo" value="@extra.Id" checked="@(seleccion == extra.Id)">
+                                        <span class="baggage-art baggage-art-@dibujo" aria-hidden="true"><span></span></span>
+                                        <span class="baggage-card-title">@extra.Nombre</span>
+                                        @if (!pesoEnNombre)
+                                        {
+                                            <span class="baggage-card-weight">Hasta @extra.Peso.ToString("0.##") kg</span>
+                                        }
+                                        <span class="baggage-card-price">@extra.Precio.ToString("N2") @moneda</span>
+                                    </label>
+                                }
+                            </div>
+                        </fieldset>
+                    </section>
+                }
+            </fieldset>
+        }
+        <button class="button primary" type="submit">Continuar a asientos</button>
+    </form>
+</section>

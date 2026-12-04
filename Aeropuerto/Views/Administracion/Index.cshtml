@@ -1,0 +1,46 @@
+@model PanelAdministrativo
+@{
+    ViewData["Title"] = "Panel de administración";
+}
+<section class="shell page">
+    <div class="page-heading">
+        <div><h1>Panel de administración</h1><p class="muted">@Model.Tablas.Length tablas disponibles</p></div>
+    </div>
+    <div class="admin-shortcuts" aria-label="Operación de vuelos">
+        <a class="panel catalog-entry" asp-controller="VuelosAdmin" asp-action="Index">Vuelos</a>
+        <a class="panel catalog-entry" asp-controller="TarifasDeVuelosAdmin" asp-action="Index">Tarifas</a>
+        <a class="panel catalog-entry" asp-controller="AsientosAdmin" asp-action="Index">Asientos</a>
+        <a class="panel catalog-entry" asp-controller="BoletosAdmin" asp-action="Index">Boletos</a>
+        <a class="panel catalog-entry" asp-controller="CheckInsAdmin" asp-action="Index">Check-in</a>
+        <a class="panel catalog-entry" asp-controller="EquipajesAdmin" asp-action="Index">Equipaje</a>
+        <a class="panel catalog-entry" asp-controller="PagosAdmin" asp-action="Index">Pagos</a>
+    </div>
+    <section class="panel form-panel" aria-labelledby="cuentas-administradoras">
+        <div class="page-heading">
+            <h2 id="cuentas-administradoras">Cuentas con rol administrativo activo</h2>
+            <a class="button outline" asp-controller="UsuariosAdmin" asp-action="Index">Administrar usuarios</a>
+        </div>
+        @if (Model.Administradores.Length == 0)
+        {
+            <p>No hay cuentas con un rol administrativo activo en esta base.</p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var administrador in Model.Administradores)
+                {
+                    <li>@administrador</li>
+                }
+            </ul>
+        }
+    </section>
+    <label class="filter">Buscar tabla
+        <input type="search" placeholder="Vuelos, pagos, aeropuertos…" data-table-filter>
+    </label>
+    <ul class="table-catalog" data-table-catalog>
+        @foreach (var tabla in Model.Tablas)
+        {
+            <li><a class="panel catalog-entry" asp-controller="@(tabla + "Admin")" asp-action="Index">@tabla</a></li>
+        }
+    </ul>
+</section>

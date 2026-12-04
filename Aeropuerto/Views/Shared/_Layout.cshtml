@@ -1,0 +1,77 @@
+@inject MotorDeDatos MotorDeDatosActual
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var action = ViewContext.RouteData.Values["action"] as string;
+    var enInicio = controller == "Cuenta" && action is ("Inicio" or "Entrar");
+    var enVuelos = controller == "Vuelos";
+    var enMisVuelos = enVuelos && action is ("MisBoletos" or "CheckIn" or "Pase");
+}
+<!doctype html>
+<html lang="es-MX">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Busca vuelos y consulta tus boletos.">
+    <title>@(ViewData["Title"] ?? "Vuelos") · AeroRuta</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="topbar">
+        <div class="shell nav-layout">
+            <a class="brand" asp-controller="Cuenta" asp-action="Inicio"><span aria-hidden="true">✈</span> AeroRuta</a>
+            @if (User.IsInRole(Acceso.Administrador))
+            {
+                <nav aria-label="Principal">
+                    <a asp-controller="Administracion" asp-action="Index">Administración</a>
+                </nav>
+            }
+            <div class="nav-actions">
+                <form class="motor" asp-controller="Cuenta" asp-action="CambiarMotor" method="post">
+                    <label for="destino-motor" class="sr-only">Base de datos</label>
+                    <select name="destino" id="destino-motor">
+                        <option value="SqlServer" selected="@(!MotorDeDatosActual.UsaPostgreSql)">SQL Server</option>
+                        <option value="PostgreSql" selected="@MotorDeDatosActual.UsaPostgreSql">PostgreSQL</option>
+                    </select>
+                    <button class="button subtle" type="submit">Cambiar</button>
+                </form>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Cuenta" asp-action="Salir" method="post">
+                        <button class="button outline" type="submit">Cerrar sesión</button>
+                    </form>
+                }
+                else if (!enInicio)
+                {
+                    <a class="button outline" asp-controller="Cuenta" asp-action="Inicio">Iniciar sesión</a>
+                }
+            </div>
+        </div>
+    </header>
+    <div class="portal @(User.IsInRole(Acceso.Cliente) ? "portal-cliente" : "")">
+    @if (User.IsInRole(Acceso.Cliente))
+    {
+        <aside class="viajes-nav">
+            <nav aria-label="Menú del cliente">
+                <a asp-controller="Vuelos" asp-action="Index" aria-current="@(enVuelos && !enMisVuelos ? (action == "Index" ? "page" : "location") : null)">Buscar vuelos</a>
+                <a asp-controller="Vuelos" asp-action="MisBoletos" aria-current="@(enMisVuelos ? (action == "MisBoletos" ? "page" : "location") : null)">Mis vuelos</a>
+            </nav>
+        </aside>
+    }
+    <main id="contenido">
+        @if (TempData["Aviso"] is string aviso)
+        {
+            <p class="notice shell" role="status">@aviso</p>
+        }
+        @RenderBody()
+    </main>
+    </div>
+    <footer class="footer">
+        <div class="shell footer-layout">
+            <span>AeroRuta</span>
+            <span>Base activa · @MotorDeDatosActual.Etiqueta</span>
+        </div>
+    </footer>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+</body>
+</html>

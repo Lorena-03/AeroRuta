@@ -1,0 +1,138 @@
+@using System.Globalization
+@model ResumenDeCompra
+@{
+    ViewData["Title"] = "Reserva tu vuelo";
+    var moneda = Model.Tramos[0].Oferta.Moneda;
+    var tasa = Model.TasaVueloAMxn;
+    var tarifasMxn = tasa is decimal factor ? ImportesDeCompra.EnPesos(Model.TotalTarifas, factor) : (decimal?)null;
+    var equipajeMxn = tasa is decimal factorEquipaje ? ImportesDeCompra.EnPesos(Model.TotalEquipaje, factorEquipaje) : (decimal?)null;
+    var pasajeros = Model.Datos.Pasajeros.Count;
+    var transporteElegido = Model.Transportes.FirstOrDefault(t => t.Id == Model.Datos.IdTipoTransporteLlegada);
+    var transporteMxn = transporteElegido?.ImporteEnPesos(pasajeros);
+    var baseMxn = tarifasMxn + equipajeMxn;
+    var asientosMxn = tasa is decimal factorAsientos ? ImportesDeCompra.EnPesos(Model.TotalAsientos, factorAsientos) : (decimal?)null;
+    var totalMxn = Model.Datos.IdTipoTransporteLlegada is null || transporteMxn.HasValue
+        ? baseMxn + asientosMxn + (transporteMxn ?? 0) : null;
+    string MostrarPesos(decimal? importe) => importe is decimal monto ? $"{monto:N2} MXN" : "No disponible";
+}
+<section class="shell page">
+    <div class="page-heading">
+        <h1>Asientos y pago</h1>
+        @if (Model.Transportes.Length > 0)
+        {
+            <a class="button outline" href="#titulo-transporte">Ver transporte opcional</a>
+        }
+    </div>
+    <div class="checkout checkout-cabina" data-booking>
+        <form class="panel form-panel" asp-action="Compra" method="post">
+            <div asp-validation-summary="All" role="status" class="validation"></div>
+            <input asp-for="Datos.Cotizacion" type="hidden">
+            <input type="hidden" name="Datos.ImporteAsientos" value="@Model.TotalAsientos.ToString(CultureInfo.InvariantCulture)" data-seat-amount>
+            <input type="hidden" name="Datos.TotalMostradoMxn" value="@totalMxn?.ToString(CultureInfo.InvariantCulture)" data-payment-amount>
+            @for (var i = 0; i < Model.Datos.Pasajeros.Count; i++)
+            {
+                var pasajero = Model.Datos.Pasajeros[i];
+                <fieldset class="passenger">
+                    <legend>Pasajero @(i + 1)</legend>
+                    <div class="fields">
+                        <div class="field"><label asp-for="Datos.Pasajeros[i].Nombres"></label><input asp-for="Datos.Pasajeros[i].Nombres" maxlength="100" data-nombres-pasajero required></div>
+                        <div class="field"><label asp-for="Datos.Pasajeros[i].Apellidos"></label><input asp-for="Datos.Pasajeros[i].Apellidos" maxlength="100" data-apellidos-pasajero required></div>
+                        <div class="field">
+                            <label asp-for="Datos.Pasajeros[i].FechaNacimiento"></label>
+                            <input asp-for="Datos.Pasajeros[i].FechaNacimiento" type="date" asp-format="{0:yyyy-MM-dd}"
+                                   max="@CalendarioDeVuelos.Hoy.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" required>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Datos.Pasajeros[i].Telefono"></label>
+                            <input asp-for="Datos.Pasajeros[i].Telefono" type="tel" maxlength="25" required>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Datos.Pasajeros[i].Correo"></label>
+                            <input asp-for="Datos.Pasajeros[i].Correo" type="email" maxlength="150" required>
+                        </div>
+                    </div>
+                    @foreach (var tramo in Model.Tramos)
+                    {
+                        var seleccion = pasajero.Tramos.ElementAtOrDefault(tramo.Indice);
+                        <section class="booking-leg">
+                            <h3>@tramo.Nombre · @tramo.Oferta.OrigenIata – @tramo.Oferta.DestinoIata</h3>
+                            <partial name="_Asientos" model="@(new SelectorDeAsiento(tramo, i, seleccion?.Asiento ?? 0))" />
+                            @if (tramo.CobraEquipaje && Model.Equipajes.FirstOrDefault(e => e.Id == seleccion?.Equipaje) is { } extra)
+                            {
+                                var etiqueta = extra.Nombre.EndsWith("kg+", StringComparison.Ordinal)
+                                    ? extra.Nombre : $"{extra.Nombre} · {extra.Peso:0.##} kg";
+                                <p class="muted">Equipaje seleccionado · @etiqueta</p>
+                            }
+                        </section>
+                    }
+                </fieldset>
+            }
+            @if (Model.Transportes.Length > 0)
+            {
+                <section class="panel form-panel" aria-labelledby="titulo-transporte" data-transport>
+                    <h2 id="titulo-transporte">Transporte opcional</h2>
+                    <p class="muted">Elige un traslado para tu llegada a @Model.AeropuertoDeTraslado. Su importe en pesos se incluye en el pago simulado. La disponibilidad se confirma por separado.</p>
+                    <label class="field">
+                        Tipo de transporte
+                        <select asp-for="Datos.IdTipoTransporteLlegada" data-transport-type aria-describedby="precio-transporte estado-transporte">
+                            <option value="">Sin transporte</option>
+                            @foreach (var transporte in Model.Transportes)
+                            {
+                                var unidades = transporte.UnidadesPara(pasajeros);
+                                var importe = unidades * transporte.Tarifa?.Precio;
+                                var montoMxn = transporte.ImporteEnPesos(pasajeros);
+                                var original = importe is decimal monto && transporte.Tarifa!.Moneda.Trim() != "MXN"
+                                    ? transporte.Tarifa.Formatear(monto) : null;
+                                <option value="@transporte.Id" data-driver="@transporte.Conductor"
+                                        data-summary-label="@transporte.EtiquetaResumen(unidades)"
+                                        data-summary-original="@original"
+                                        data-summary-mxn="@montoMxn?.ToString(CultureInfo.InvariantCulture)"
+                                        data-passenger-driver="@(transporte.ConducePasajero ? "si" : "no")"
+                                        data-price-label="@transporte.PrecioVisible"
+                                        data-destination="@(transporte.ConducePasajero ? null : transporte.Tarifa?.Destino)">@transporte.Nombre · @transporte.PrecioVisible</option>
+                            }
+                        </select>
+                    </label>
+                    <p id="precio-transporte" role="status" data-transport-price hidden></p>
+                    <p id="estado-transporte" role="status" data-transport-driver></p>
+                </section>
+            }
+            <section class="panel form-panel" aria-labelledby="titulo-pago">
+                <h2 id="titulo-pago">Pago con tarjeta</h2>
+                <p><strong>Tarjeta de simulación · •••• 4242</strong></p>
+                <p class="notice">@Model.AvisoPago</p>
+                <p class="muted">El pago se registra en pesos mexicanos. Las demás monedas se convierten con el tipo de cambio de la simulación.</p>
+                <details class="booking-terms">
+                    <summary>Términos y condiciones de la reserva</summary>
+                    <ul>
+                        <li>Revisa los nombres de los pasajeros, las fechas y los aeropuertos antes de confirmar.</li>
+                        <li>La asignación automática es gratuita. Los cambios manuales, el equipaje adicional y el transporte elegido se suman al total mostrado.</li>
+                        <li>Los asientos quedan confirmados al registrar la compra y dependen de la disponibilidad en ese momento.</li>
+                        <li>Este pago con tarjeta es simulado. Al aprobarse se emiten los boletos en la base seleccionada.</li>
+                    </ul>
+                </details>
+                <label class="terms-acceptance">
+                    <input asp-for="Datos.AceptaTerminos" required>
+                    Acepto los términos y condiciones de la reserva
+                </label>
+                <button class="button primary" type="submit" disabled="@(totalMxn is null)" data-booking-pay>Simular pago con tarjeta</button>
+            </section>
+        </form>
+        <aside class="panel form-panel">
+            <h2>Tu itinerario</h2>
+            @foreach (var tramo in Model.Tramos)
+            {
+                <div class="summary-segment"><partial name="_Oferta" model="tramo.Oferta" /></div>
+            }
+            <p class="summary-total"><span>Tarifas</span><strong>@MostrarPesos(tarifasMxn)</strong></p>
+            <p class="summary-total"><span>Equipaje adicional</span><strong>@MostrarPesos(equipajeMxn)</strong></p>
+            <p class="summary-total"><span>Cambio de asientos</span><strong data-booking-seats>@MostrarPesos(asientosMxn)</strong></p>
+            <p class="summary-total" data-booking-transport hidden="@(transporteElegido is null)">
+                <span>Transporte <small class="muted" data-booking-transport-label>· @transporteElegido?.EtiquetaResumen(transporteElegido.UnidadesPara(pasajeros))</small></span>
+                <strong data-booking-transport-price>@MostrarPesos(transporteMxn)</strong>
+            </p>
+            <p class="summary-total summary-grand-total"><span>Total a pagar</span><strong data-booking-total data-base="@baseMxn?.ToString(CultureInfo.InvariantCulture)"
+                data-rate="@tasa?.ToString(CultureInfo.InvariantCulture)" data-currency="@moneda" aria-live="polite">@MostrarPesos(totalMxn)</strong></p>
+        </aside>
+    </div>
+</section>

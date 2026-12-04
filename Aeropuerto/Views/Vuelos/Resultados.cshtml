@@ -1,0 +1,77 @@
+@model ResultadosDeVuelo
+@{
+    ViewData["Title"] = "Vuelos disponibles";
+    var redondo = Model.Datos.Viaje == "redondo";
+}
+<section class="shell page">
+    <div class="page-heading">
+        <div>
+            <h1>Vuelos disponibles</h1>
+            <p class="muted">@Model.Datos.Salida.ToString("ddd, d MMM yyyy") · @Model.Datos.Cantidad @(Model.Datos.Cantidad == 1 ? "pasajero" : "pasajeros")</p>
+        </div>
+        <a class="button outline" asp-action="Index">Nueva búsqueda</a>
+    </div>
+
+    <form class="panel airline-filter" asp-action="Resultados" method="get">
+        <input type="hidden" name="Motor" value="@Model.Datos.Motor">
+        <input type="hidden" name="Viaje" value="@Model.Datos.Viaje">
+        <input type="hidden" name="Origen" value="@Model.Datos.Origen">
+        <input type="hidden" name="Destino" value="@Model.Datos.Destino">
+        <input type="hidden" name="Salida" value="@Model.Datos.Salida.ToString("yyyy-MM-dd")">
+        <input type="hidden" name="Regreso" value="@Model.Datos.Regreso?.ToString("yyyy-MM-dd")">
+        <input type="hidden" name="HoraSalida" value="@Model.Datos.HoraSalida">
+        <input type="hidden" name="HoraRegreso" value="@Model.Datos.HoraRegreso">
+        <input type="hidden" name="Cantidad" value="@Model.Datos.Cantidad">
+        <partial name="_SelectorAerolinea" model="new SelectorAerolinea(Model.Aerolineas, Model.Datos.Aerolinea)" />
+        <button class="button outline" type="submit">Actualizar resultados</button>
+    </form>
+    @if (Model.Datos.Aerolinea.HasValue)
+    {
+        <p class="muted">Horarios y tarifas de referencia del catálogo de AeroRuta.</p>
+    }
+
+    @if (Model.Ida.Length == 0)
+    {
+        <div class="panel empty">
+            <h2>No hay itinerarios disponibles</h2>
+            @if (Model.Motivo is not null)
+            {
+                <p>@Model.Motivo</p>
+            }
+            <p>Prueba con otra aerolínea, fecha o cantidad de pasajeros.</p>
+        </div>
+    }
+    else
+    {
+        <form asp-action="Seleccionar" method="post">
+            <input type="hidden" name="baseDatos" value="@Model.Datos.Motor">
+            <input type="hidden" name="cantidad" value="@Model.Datos.Cantidad">
+            <fieldset class="results">
+                <legend>Selecciona vuelo y tarifa de ida</legend>
+                @foreach (var oferta in Model.Ida)
+                {
+                    <label class="panel offer">
+                        <input type="radio" name="ida" value="@oferta.Opcion" required>
+                        <partial name="_Oferta" model="oferta">
+                        </partial>
+                    </label>
+                }
+            </fieldset>
+            @if (redondo)
+            {
+                <fieldset class="results">
+                    <legend>Selecciona vuelo y tarifa de regreso</legend>
+                    @foreach (var oferta in Model.Regreso)
+                    {
+                        <label class="panel offer">
+                            <input type="radio" name="regreso" value="@oferta.Opcion" required>
+                            <partial name="_Oferta" model="oferta">
+                            </partial>
+                        </label>
+                    }
+                </fieldset>
+            }
+            <button class="button primary" type="submit">Continuar</button>
+        </form>
+    }
+</section>

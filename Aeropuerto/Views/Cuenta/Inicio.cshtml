@@ -1,0 +1,20 @@
+@model Entrada
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+<section class="shell page account-page">
+    <div class="panel account-layout">
+        <div class="form-panel account">
+            <h1>Iniciar sesión</h1>
+            <form asp-action="Entrar" method="post">
+                <input asp-for="Motor" type="hidden">
+                <div asp-validation-summary="All" class="validation" role="status"></div>
+                <div class="field"><label asp-for="Usuario"></label><input asp-for="Usuario" autocomplete="username" maxlength="50" required></div>
+                <div class="field"><label asp-for="Contrasena"></label><input asp-for="Contrasena" autocomplete="current-password" maxlength="128" required></div>
+                <button class="button primary" type="submit">Entrar</button>
+            </form>
+            <p>¿Todavía no tienes cuenta? <a asp-action="Registro">Regístrate</a></p>
+        </div>
+        <div class="account-art" aria-hidden="true"></div>
+    </div>
+</section>

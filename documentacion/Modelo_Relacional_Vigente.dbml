@@ -1,0 +1,2406 @@
+Project AeroRuta {
+  database_type: 'PostgreSQL'
+}
+
+Table dbo."AbonosDeEstacionamientos" {
+  "IdAbonoEstacionamiento" integer [pk, not null, increment]
+  "IdPasajero" integer [not null]
+  "IdEstacionamiento" integer [not null]
+  "FechaInicio" date [not null]
+  "FechaFin" date [not null]
+  "Importe" numeric(19,4) [not null]
+  "NumeroAbono" varchar(40) [not null, unique]
+  "IdMoneda" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."AccesosDeEstacionamientos" {
+  "IdAccesoEstacionamiento" integer [pk, not null, increment]
+  "IdEstacionamiento" integer [not null]
+  "Nombre" varchar(80) [not null]
+  "TipoAcceso" varchar(20) [not null]
+  "Ubicacion" varchar(160)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Aduanas" {
+  "IdAduana" integer [pk, not null, increment]
+  "IdTerminal" integer [not null]
+  "Nombre" varchar(100) [not null]
+  "Ubicacion" varchar(160)
+  "DeclaracionAduanera" varchar(500)
+  "HorarioAtencion" varchar(100)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Aerolineas" {
+  "IdAerolinea" integer [pk, not null, increment]
+  "Nombre" varchar(140) [not null]
+  "CodigoIATA" char(2) [not null, unique]
+  "CodigoICAO" char(3) [not null, unique]
+  "Telefono" varchar(25)
+  "Correo" varchar(150)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Aeropuertos" {
+  "IdAeropuerto" integer [pk, not null, increment]
+  "IdCiudad" integer [not null]
+  "Nombre" varchar(160) [not null]
+  "CodigoIATA" char(3) [not null, unique]
+  "CodigoICAO" char(4) [not null, unique]
+  "Direccion" varchar(250)
+  "Telefono" varchar(25)
+  "ZonaHoraria" varchar(80) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."AgenciasDeViajes" {
+  "IdAgenciaViaje" integer [pk, not null, increment]
+  "Nombre" varchar(160) [not null]
+  "RFC" varchar(20)
+  "Telefono" varchar(25)
+  "Correo" varchar(150)
+  "Direccion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."AgentesDeViajes" {
+  "IdAgenteViaje" integer [pk, not null, increment]
+  "IdSucursal" integer [not null]
+  "NombreCompleto" varchar(180) [not null]
+  "Correo" varchar(150)
+  "Telefono" varchar(25)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Aseguradoras" {
+  "IdAseguradora" integer [pk, not null, increment]
+  "IdTipoAseguradora" integer [not null]
+  "Nombre" varchar(160) [not null]
+  "Telefono" varchar(25)
+  "Correo" varchar(150)
+  "Direccion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Asientos" {
+  "IdAsiento" integer [pk, not null, increment]
+  "IdAvion" integer [not null]
+  "IdTipoAsiento" integer [not null]
+  "IdClaseVuelo" integer [not null]
+  "Numero" varchar(10) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."AsignacionesDePuertas" {
+  "IdAsignacionPuerta" integer [pk, not null, increment]
+  "IdVuelo" integer [not null]
+  "IdPuerta" integer [not null]
+  "FechaHoraInicio" timestamp(6) [not null]
+  "FechaHoraFin" timestamp(6)
+  "MotivoCambio" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."AutorizacionesDeTransportes" {
+  "IdAutorizacionTransporte" integer [pk, not null, increment]
+  "IdTransporte" integer [not null]
+  "IdAeropuerto" integer [not null]
+  "NumeroAutorizacion" varchar(50) [not null]
+  "FechaInicio" date [not null]
+  "FechaFin" date [not null]
+  "Observaciones" varchar(300)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Aviones" {
+  "IdAvion" integer [pk, not null, increment]
+  "Matricula" varchar(20) [not null, unique]
+  "Modelo" varchar(100) [not null]
+  "CapacidadPasajeros" integer [not null]
+  "AnioFabricacion" smallint
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."BitacorasDeCambios" {
+  "IdCambio" integer [pk, not null, increment]
+  "UsuarioAccion" integer [not null]
+  "TablaAfectada" varchar(128) [not null]
+  "IdRegistroAfectado" integer [not null]
+  "Accion" varchar(10) [not null]
+  "FechaHoraAccion" timestamp(6) [not null]
+  "Motivo" varchar(300)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Boletos" {
+  "IdBoleto" integer [pk, not null, increment]
+  "IdPasajero" integer [not null]
+  "IdVentaBoleto" integer [not null]
+  "IdTarifaVuelo" integer [not null]
+  "IdAsiento" integer
+  "CodigoBoleto" varchar(40) [not null, unique]
+  "FechaEmision" timestamp(6) [not null]
+  "PrecioPactado" numeric(19,4) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "IdTipoEquipajeReserva" integer
+  "PesoEquipajeReservaKg" numeric(8,2)
+  "ImporteEquipajeReserva" numeric(19,4)
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."CheckIns" {
+  "IdCheckIn" integer [pk, not null, increment]
+  "IdBoleto" integer [not null, unique]
+  "IdTipoCheckIn" integer [not null]
+  "FechaHoraCheckIn" timestamp(6) [not null]
+  "CodigoEmbarque" varchar(50) [not null, unique]
+  "Observaciones" varchar(250)
+  "IdIdentificacionPasajero" integer
+  "IdentidadVerificada" boolean [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Ciudades" {
+  "IdCiudad" integer [pk, not null, increment]
+  "IdEstado" integer [not null]
+  "Nombre" varchar(120) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ClasesDeVuelos" {
+  "IdClaseVuelo" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Clientes" {
+  "IdCliente" integer [pk, not null, increment]
+  "IdTipoCliente" integer [not null]
+  "IdDatosFiscales" integer
+  "NombreCompleto" varchar(180) [not null]
+  "Correo" varchar(150)
+  "Telefono" varchar(25)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."CodigosPostales" {
+  "IdCodigoPostal" integer [pk, not null, increment]
+  "IdCiudad" integer [not null]
+  "Codigo" varchar(15) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ComisionesDeAgencias" {
+  "IdComisionAgencia" integer [pk, not null, increment]
+  "IdConvenioAgenciaAerolinea" integer [not null]
+  "IdVentaBoleto" integer [not null]
+  "FechaHoraComision" timestamp(6) [not null]
+  "PorcentajeAplicado" numeric(5,2) [not null]
+  "BaseComision" numeric(19,4) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ComprasDeProductos" {
+  "IdCompraProducto" integer [pk, not null, increment]
+  "IdProveedor" integer [not null]
+  "Folio" varchar(40) [not null, unique]
+  "FechaHoraCompra" timestamp(6) [not null]
+  "IdMoneda" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Conductores" {
+  "IdConductor" integer [pk, not null, increment]
+  "IdTransporte" integer [not null]
+  "NombreCompleto" varchar(180) [not null]
+  "NumeroLicencia" varchar(50) [not null]
+  "VencimientoLicencia" date [not null]
+  "Telefono" varchar(25)
+  "IdPaisEmisor" integer [not null]
+  "AutoridadEmisora" varchar(100) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ContratosDeTelecomunicaciones" {
+  "IdContratoTelecomunicaciones" integer [pk, not null, increment]
+  "IdAeropuerto" integer [not null]
+  "IdProveedor" integer [not null]
+  "NumeroContrato" varchar(60) [not null]
+  "FechaInicio" date [not null]
+  "FechaFin" date
+  "ImporteMensual" numeric(19,4) [not null]
+  "Condiciones" varchar(500)
+  "IdMoneda" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ConveniosDeAgenciasConAerolineas" {
+  "IdConvenioAgenciaAerolinea" integer [pk, not null, increment]
+  "IdAgenciaViaje" integer [not null]
+  "IdAerolinea" integer [not null]
+  "FechaInicio" date [not null]
+  "FechaFin" date
+  "PorcentajeComision" numeric(5,2) [not null]
+  "Condiciones" varchar(500)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ConveniosDeEstacionamientos" {
+  "IdConvenioEstacionamiento" integer [pk, not null, increment]
+  "IdEstacionamiento" integer [not null]
+  "Nombre" varchar(120) [not null]
+  "Contraparte" varchar(180) [not null]
+  "FechaInicio" date [not null]
+  "FechaFin" date
+  "PorcentajeDescuento" numeric(5,2) [not null]
+  "Condiciones" varchar(500)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ConveniosDeTransportes" {
+  "IdConvenioTransporte" integer [pk, not null, increment]
+  "IdTransporte" integer [not null]
+  "IdAgenciaViaje" integer [not null]
+  "FechaInicio" date [not null]
+  "FechaFin" date
+  "Condiciones" varchar(500)
+  "DescuentoPorcentaje" numeric(5,2) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."CredencialesDeEmpleados" {
+  "IdCredencialEmpleado" integer [pk, not null, increment]
+  "IdEmpleado" integer [not null, unique]
+  "NumeroCredencial" varchar(50) [not null, unique]
+  "FechaEmision" date [not null]
+  "FechaVencimiento" date [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."DatosFiscales" {
+  "IdDatosFiscales" integer [pk, not null, increment]
+  "RFC" varchar(20) [not null, unique]
+  "RazonSocial" varchar(200) [not null]
+  "DireccionFiscal" varchar(300)
+  "CodigoPostal" varchar(15)
+  "CorreoFacturacion" varchar(150)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."DefinicionesDePermisos" {
+  "IdDefinicionPermiso" integer [pk, not null, increment]
+  "Codigo" varchar(80) [not null, unique]
+  "Nombre" varchar(100) [not null]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Departamentos" {
+  "IdDepartamento" integer [pk, not null, increment]
+  "Nombre" varchar(100) [not null]
+  "Descripcion" varchar(300)
+  "Ubicacion" varchar(160)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."DepartamentosPuestos" {
+  "IdDepartamentoPuesto" integer [pk, not null, increment]
+  "IdDepartamento" integer [not null]
+  "IdPuesto" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."DetallesDeCambios" {
+  "IdDetalleCambio" integer [pk, not null, increment]
+  "IdCambio" integer [not null]
+  "NombreColumna" varchar(128) [not null]
+  "ValorAnterior" text
+  "ValorNuevo" text
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."DetallesDeComprasDeProductos" {
+  "IdDetalleCompraProducto" integer [pk, not null, increment]
+  "IdCompraProducto" integer [not null]
+  "IdProducto" integer [not null]
+  "Cantidad" numeric(12,3) [not null]
+  "CostoUnitario" numeric(19,4) [not null]
+  "Descuento" numeric(19,4) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."DetallesDeFacturas" {
+  "IdDetalleFactura" integer [pk, not null, increment]
+  "IdFactura" integer [not null]
+  "NumeroLinea" integer [not null]
+  "Descripcion" varchar(300) [not null]
+  "Cantidad" numeric(12,3) [not null]
+  "PrecioUnitario" numeric(19,4) [not null]
+  "Descuento" numeric(19,4) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."DetallesDeNotasDeCreditos" {
+  "IdDetalleNotaCredito" integer [pk, not null, increment]
+  "IdNotaCredito" integer [not null]
+  "IdDetalleFactura" integer [not null]
+  "Cantidad" numeric(12,3) [not null]
+  "Descripcion" varchar(300)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."DetallesDePedidos" {
+  "IdDetallePedido" integer [pk, not null, increment]
+  "IdTienda" integer [not null]
+  "IdCompraProducto" integer [not null]
+  "FechaHoraAsignacion" timestamp(6) [not null]
+  "ImporteAsignado" numeric(19,4)
+  "Observaciones" varchar(300)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."DetallesDeReservas" {
+  "IdDetalleReserva" integer [pk, not null, increment]
+  "IdReservaAgencia" integer [not null]
+  "IdVuelo" integer [not null]
+  "Cantidad" integer [not null]
+  "PrecioUnitario" numeric(19,4) [not null]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."DetallesDeVentasDeProductos" {
+  "IdDetalleVentaProducto" integer [pk, not null, increment]
+  "IdVentaProducto" integer [not null]
+  "IdProducto" integer [not null]
+  "Cantidad" numeric(12,3) [not null]
+  "PrecioUnitario" numeric(19,4) [not null]
+  "Descuento" numeric(19,4) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."DiasDeSemanas" {
+  "IdDiaSemana" integer [pk, not null, increment]
+  "Numero" smallint [not null, unique]
+  "Nombre" varchar(12) [not null, unique]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Documentaciones" {
+  "IdDocumentacion" integer [pk, not null, increment]
+  "IdBoleto" integer [not null]
+  "IdTipoDocumentacion" integer [not null]
+  "CodigoDocumentacion" varchar(50) [not null, unique]
+  "Descripcion" varchar(300) [not null]
+  "Cantidad" smallint [not null]
+  "PesoTotalKg" numeric(9,2)
+  "LargoCm" numeric(7,2)
+  "AnchoCm" numeric(7,2)
+  "AltoCm" numeric(7,2)
+  "RequiereAutorizacion" boolean [not null]
+  "EstadoRevision" varchar(12) [not null]
+  "Observaciones" varchar(400)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Empleados" {
+  "IdEmpleado" integer [pk, not null, increment]
+  "IdAeropuerto" integer [not null]
+  "IdHorario" integer [not null]
+  "NumeroEmpleado" varchar(30) [not null, unique]
+  "Nombres" varchar(100) [not null]
+  "Apellidos" varchar(120) [not null]
+  "FechaContratacion" date [not null]
+  "Correo" varchar(150)
+  "Telefono" varchar(25)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."EmpleadosPuestos" {
+  "IdEmpleadoPuesto" integer [pk, not null, increment]
+  "IdEmpleado" integer [not null]
+  "IdPuesto" integer [not null]
+  "FechaInicio" date [not null]
+  "FechaFin" date
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Equipajes" {
+  "IdEquipaje" integer [pk, not null, increment]
+  "IdCheckIn" integer [not null]
+  "IdTipoEquipaje" integer [not null]
+  "Etiqueta" varchar(40) [not null, unique]
+  "PesoKg" numeric(7,2) [not null]
+  "ModalidadTransporte" varchar(10) [not null]
+  "LargoCm" numeric(7,2)
+  "AnchoCm" numeric(7,2)
+  "AltoCm" numeric(7,2)
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Escalas" {
+  "IdEscala" integer [pk, not null, increment]
+  "IdVuelo" integer [not null]
+  "Orden" smallint [not null]
+  "Lugar" varchar(160) [not null]
+  "LlegadaProgramada" timestamp(6)
+  "SalidaProgramada" timestamp(6)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Estacionamientos" {
+  "IdEstacionamiento" integer [pk, not null, increment]
+  "IdAeropuerto" integer [not null]
+  "IdTipoEstacionamiento" integer [not null]
+  "Nombre" varchar(100) [not null]
+  "Ubicacion" varchar(200)
+  "CapacidadVehiculos" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Estados" {
+  "IdEstado" integer [pk, not null, increment]
+  "IdPais" integer [not null]
+  "Nombre" varchar(100) [not null]
+  "Codigo" varchar(10)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Facturas" {
+  "IdFactura" integer [pk, not null, increment]
+  "IdDatosFiscales" integer [not null]
+  "Folio" varchar(40) [not null, unique]
+  "FechaHoraEmision" timestamp(6) [not null]
+  "IdMoneda" integer [not null]
+  "IdVenta" integer [not null, unique]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."FiltrosDeSeguridad" {
+  "IdFiltroSeguridad" integer [pk, not null, increment]
+  "IdPasajero" integer [not null]
+  "FechaHoraRevision" timestamp(6) [not null]
+  "Resultado" varchar(40) [not null]
+  "Observaciones" varchar(400)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Horarios" {
+  "IdHorario" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null]
+  "HoraInicio" time(6) [not null]
+  "HoraFin" time(6) [not null]
+  "Descripcion" varchar(160)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."HorariosDias" {
+  "IdHorarioDia" integer [pk, not null, increment]
+  "IdHorario" integer [not null]
+  "IdDiaSemana" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."IdentificacionesDePasajeros" {
+  "IdIdentificacionPasajero" integer [pk, not null, increment]
+  "IdPasajero" integer [not null]
+  "IdTipoIdentificacion" integer [not null]
+  "IdPaisEmisor" integer [not null]
+  "AutoridadEmisora" varchar(100)
+  "NumeroIdentificacion" varchar(60) [not null]
+  "FechaExpedicion" date
+  "FechaVencimiento" date
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Impuestos" {
+  "IdImpuesto" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null]
+  "Tasa" numeric(9,6) [not null]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ImpuestosDeDetallesDeFacturas" {
+  "IdImpuestoDetalleFactura" integer [pk, not null, increment]
+  "IdDetalleFactura" integer [not null]
+  "IdImpuesto" integer [not null]
+  "BaseGravable" numeric(19,4) [not null]
+  "TasaAplicada" numeric(9,6) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."LineasTelefonicas" {
+  "IdLineaTelefonica" integer [pk, not null, increment]
+  "IdContratoTelecomunicaciones" integer [not null]
+  "NumeroLinea" varchar(30) [not null, unique]
+  "TipoLinea" varchar(40) [not null]
+  "FechaActivacion" date [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Llamadas" {
+  "IdLlamada" integer [pk, not null, increment]
+  "IdTelefono" integer [not null]
+  "NumeroDestino" varchar(30) [not null]
+  "FechaHoraInicio" timestamp(6) [not null]
+  "FechaHoraFin" timestamp(6)
+  "TipoLlamada" varchar(30)
+  "Costo" numeric(19,4)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Migraciones" {
+  "IdMigracion" integer [pk, not null, increment]
+  "IdPasajero" integer [not null]
+  "FechaHoraControl" timestamp(6) [not null]
+  "TipoMovimiento" varchar(20) [not null]
+  "Resultado" varchar(40) [not null]
+  "Observaciones" varchar(400)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Monedas" {
+  "IdMoneda" integer [pk, not null, increment]
+  "CodigoISO3" char(3) [not null, unique]
+  "Nombre" varchar(80) [not null]
+  "Decimales" smallint [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."MotivosDeViajes" {
+  "IdMotivoViaje" integer [pk, not null, increment]
+  "IdPasajero" integer [not null]
+  "Motivo" varchar(100) [not null]
+  "Descripcion" varchar(300)
+  "FechaRegistro" date [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."NotasDeCreditos" {
+  "IdNotaCredito" integer [pk, not null, increment]
+  "IdFactura" integer [not null]
+  "Folio" varchar(40) [not null, unique]
+  "FechaHoraEmision" timestamp(6) [not null]
+  "Motivo" varchar(300) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."OperacionesDeAerolineasEnTerminales" {
+  "IdOperacion" integer [pk, not null, increment]
+  "IdTerminal" integer [not null]
+  "IdAerolinea" integer [not null]
+  "FechaInicio" date [not null]
+  "FechaFin" date
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Pagos" {
+  "IdPago" integer [pk, not null, increment]
+  "IdTipoPago" integer [not null]
+  "FechaHoraPago" timestamp(6) [not null]
+  "Monto" numeric(19,4) [not null]
+  "IdMoneda" integer [not null]
+  "Referencia" varchar(100)
+  "EstadoPago" varchar(30) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "EsSimulado" boolean
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Paises" {
+  "IdPais" integer [pk, not null, increment]
+  "Nombre" varchar(100) [not null]
+  "CodigoISO2" char(2) [not null, unique]
+  "CodigoISO3" char(3) [not null, unique]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."PaquetesDeViajes" {
+  "IdPaqueteViaje" integer [pk, not null, increment]
+  "IdAgenciaViaje" integer [not null]
+  "Nombre" varchar(140) [not null]
+  "Descripcion" varchar(600)
+  "Precio" numeric(19,4) [not null]
+  "IdMoneda" integer [not null]
+  "DuracionDias" integer
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ParadasDeTransportes" {
+  "IdParadaTransporte" integer [pk, not null, increment]
+  "IdRutaTransporte" integer [not null]
+  "IdCiudad" integer [not null]
+  "Nombre" varchar(120) [not null]
+  "Direccion" varchar(250)
+  "Orden" smallint [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Pasajeros" {
+  "IdPasajero" integer [pk, not null, increment]
+  "IdDatosFiscales" integer
+  "Nombres" varchar(100) [not null]
+  "Apellidos" varchar(120) [not null]
+  "FechaNacimiento" date
+  "Correo" varchar(150)
+  "Telefono" varchar(25)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "IdUsuario" integer
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Permisos" {
+  "IdPermiso" integer [pk, not null, increment]
+  "IdRol" integer [not null]
+  "IdDefinicionPermiso" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Pistas" {
+  "IdPista" integer [pk, not null, increment]
+  "IdAeropuerto" integer [not null]
+  "Codigo" varchar(15) [not null]
+  "LongitudMetros" numeric(9,2) [not null]
+  "AnchoMetros" numeric(7,2) [not null]
+  "Superficie" varchar(60)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."PoliticasDeAccesos" {
+  "IdPoliticaAcceso" integer [pk, not null, increment]
+  "IdRedInternet" integer [not null]
+  "Nombre" varchar(100) [not null]
+  "DuracionMaximaMinutos" integer
+  "VelocidadMaximaMbps" numeric(10,2)
+  "RequiereAutenticacion" boolean [not null]
+  "Descripcion" varchar(400)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."PolizasDeSeguros" {
+  "IdPolizaSeguro" integer [pk, not null, increment]
+  "IdBoleto" integer [not null]
+  "IdAseguradora" integer [not null]
+  "NumeroPoliza" varchar(60) [not null]
+  "VigenciaInicio" timestamp(6) [not null]
+  "VigenciaFin" timestamp(6) [not null]
+  "Cobertura" varchar(500)
+  "Prima" numeric(19,4) [not null]
+  "IdMoneda" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Productos" {
+  "IdProducto" integer [pk, not null, increment]
+  "IdTipoProducto" integer [not null]
+  "Codigo" varchar(40) [not null, unique]
+  "Nombre" varchar(140) [not null]
+  "Descripcion" varchar(300)
+  "UnidadMedida" varchar(30) [not null]
+  "PrecioVenta" numeric(19,4) [not null]
+  "IdMoneda" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Proveedores" {
+  "IdProveedor" integer [pk, not null, increment]
+  "IdTipoProveedor" integer [not null]
+  "RazonSocial" varchar(180) [not null]
+  "RFC" varchar(20)
+  "Telefono" varchar(25)
+  "Correo" varchar(150)
+  "Direccion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Puertas" {
+  "IdPuerta" integer [pk, not null, increment]
+  "IdSala" integer [not null]
+  "Codigo" varchar(20) [not null]
+  "Descripcion" varchar(200)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Puestos" {
+  "IdPuesto" integer [pk, not null, increment]
+  "Nombre" varchar(100) [not null]
+  "Descripcion" varchar(300)
+  "SalarioBase" numeric(19,4)
+  "IdMoneda" integer
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."PuntosDeAcceso" {
+  "IdPuntoAcceso" integer [pk, not null, increment]
+  "IdRedInternet" integer [not null]
+  "IdTerminal" integer [not null]
+  "Nombre" varchar(80) [not null]
+  "DireccionMAC" varchar(17) [not null, unique]
+  "Ubicacion" varchar(200)
+  "CapacidadConexiones" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."RedesDeInternet" {
+  "IdRedInternet" integer [pk, not null, increment]
+  "IdContratoTelecomunicaciones" integer [not null]
+  "Nombre" varchar(100) [not null]
+  "TipoRed" varchar(20) [not null]
+  "AnchoBandaMbps" numeric(10,2) [not null]
+  "RangoIP" varchar(50)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."RegistrosDeAccesos" {
+  "IdRegistroAcceso" integer [pk, not null, increment]
+  "IdCredencialEmpleado" integer [not null]
+  "IdZonaRestringida" integer [not null]
+  "FechaHoraAcceso" timestamp(6) [not null]
+  "TipoMovimiento" varchar(15) [not null]
+  "Resultado" varchar(30) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ReservasDeAgencias" {
+  "IdReservaAgencia" integer [pk, not null, increment]
+  "IdPasajero" integer [not null]
+  "IdAgenteViaje" integer [not null]
+  "IdPaqueteViaje" integer
+  "Folio" varchar(40) [not null, unique]
+  "FechaHoraReserva" timestamp(6) [not null]
+  "EstadoReserva" varchar(30) [not null]
+  "IdMoneda" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ReservasDeEstacionamientos" {
+  "IdReservaEstacionamiento" integer [pk, not null, increment]
+  "IdPasajero" integer [not null]
+  "IdTarifaEstacionamiento" integer [not null]
+  "IdReservaAgencia" integer
+  "FechaHoraReserva" timestamp(6) [not null]
+  "EntradaPrevista" timestamp(6) [not null]
+  "SalidaPrevista" timestamp(6) [not null]
+  "EstadoReserva" varchar(30) [not null]
+  "UnidadesCobradas" numeric(12,3) [not null]
+  "PrecioUnitarioPactado" numeric(19,4) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ReservasDeTransportes" {
+  "IdReservaTransporte" integer [pk, not null, increment]
+  "IdPasajero" integer [not null]
+  "IdServicioTransporte" integer [not null]
+  "IdTarifaTransporte" integer [not null]
+  "IdReservaAgencia" integer
+  "FechaHoraReserva" timestamp(6) [not null]
+  "CantidadPasajeros" integer [not null]
+  "EstadoReserva" varchar(30) [not null]
+  "PrecioUnitarioPactado" numeric(19,4) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Roles" {
+  "IdRol" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."RutasDeTransportes" {
+  "IdRutaTransporte" integer [pk, not null, increment]
+  "IdAeropuerto" integer [not null]
+  "Nombre" varchar(120) [not null]
+  "Origen" varchar(160) [not null]
+  "Destino" varchar(160) [not null]
+  "DuracionMinutos" integer
+  "DistanciaKm" numeric(9,2)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Salas" {
+  "IdSala" integer [pk, not null, increment]
+  "IdTerminal" integer [not null]
+  "Nombre" varchar(60) [not null]
+  "Capacidad" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ServiciosDeTransportes" {
+  "IdServicioTransporte" integer [pk, not null, increment]
+  "IdTransporte" integer [not null]
+  "IdRutaTransporte" integer [not null]
+  "SalidaProgramada" timestamp(6) [not null]
+  "LlegadaProgramada" timestamp(6)
+  "EstadoServicio" varchar(30) [not null]
+  "Observaciones" varchar(300)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."SesionesDeInternet" {
+  "IdSesionInternet" integer [pk, not null, increment]
+  "IdCliente" integer [not null]
+  "IdPuntoAcceso" integer [not null]
+  "IdPoliticaAcceso" integer [not null]
+  "FechaHoraInicio" timestamp(6) [not null]
+  "FechaHoraFin" timestamp(6)
+  "DireccionIP" varchar(45)
+  "MACDispositivo" varchar(17)
+  "ConsumoMB" numeric(14,3) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Sucursales" {
+  "IdSucursal" integer [pk, not null, increment]
+  "IdAgenciaViaje" integer [not null]
+  "IdAeropuerto" integer [not null]
+  "Nombre" varchar(100) [not null]
+  "Ubicacion" varchar(200)
+  "Telefono" varchar(25)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TarifasDeEstacionamientos" {
+  "IdTarifaEstacionamiento" integer [pk, not null, increment]
+  "IdEstacionamiento" integer [not null]
+  "Nombre" varchar(80) [not null]
+  "UnidadCobro" varchar(20) [not null]
+  "Importe" numeric(19,4) [not null]
+  "VigenciaInicio" date [not null]
+  "VigenciaFin" date
+  "IdMoneda" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TarifasDeTransportes" {
+  "IdTarifaTransporte" integer [pk, not null, increment]
+  "IdRutaTransporte" integer [not null]
+  "Nombre" varchar(80) [not null]
+  "Precio" numeric(19,4) [not null]
+  "IdMoneda" integer [not null]
+  "VigenciaInicio" date [not null]
+  "VigenciaFin" date
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TarifasDeVuelos" {
+  "IdTarifaVuelo" integer [pk, not null, increment]
+  "IdVuelo" integer [not null]
+  "Nombre" varchar(80) [not null]
+  "PrecioReferencia" numeric(19,4) [not null]
+  "IdMoneda" integer [not null]
+  "Condiciones" varchar(500)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Telefonos" {
+  "IdTelefono" integer [pk, not null, increment]
+  "IdLineaTelefonica" integer [not null]
+  "IdTerminal" integer [not null]
+  "IdDepartamento" integer
+  "NumeroInventario" varchar(40) [not null, unique]
+  "Extension" varchar(15)
+  "Ubicacion" varchar(180)
+  "MarcaModelo" varchar(100)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Terminales" {
+  "IdTerminal" integer [pk, not null, increment]
+  "IdAeropuerto" integer [not null]
+  "Nombre" varchar(80) [not null]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Tiendas" {
+  "IdTienda" integer [pk, not null, increment]
+  "IdAeropuerto" integer [not null]
+  "IdTipoTienda" integer [not null]
+  "IdEmpleadoResponsable" integer
+  "Nombre" varchar(140) [not null]
+  "NumeroLocal" varchar(30)
+  "Ubicacion" varchar(200)
+  "Telefono" varchar(25)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeAseguradoras" {
+  "IdTipoAseguradora" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeAsientos" {
+  "IdTipoAsiento" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeCheckIns" {
+  "IdTipoCheckIn" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeClientes" {
+  "IdTipoCliente" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeDocumentaciones" {
+  "IdTipoDocumentacion" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeEquipajes" {
+  "IdTipoEquipaje" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeEstacionamientos" {
+  "IdTipoEstacionamiento" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeIdentificaciones" {
+  "IdTipoIdentificacion" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDePagos" {
+  "IdTipoPago" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeProductos" {
+  "IdTipoProducto" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeProveedores" {
+  "IdTipoProveedor" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeTiendas" {
+  "IdTipoTienda" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."TiposDeTransportes" {
+  "IdTipoTransporte" integer [pk, not null, increment]
+  "Nombre" varchar(80) [not null, unique]
+  "Descripcion" varchar(250)
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Transportes" {
+  "IdTransporte" integer [pk, not null, increment]
+  "IdTipoTransporte" integer [not null]
+  "Placa" varchar(20) [not null]
+  "Marca" varchar(60)
+  "Modelo" varchar(80)
+  "CapacidadPasajeros" integer [not null]
+  "NumeroEconomico" varchar(30)
+  "IdPaisRegistro" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Tripulaciones" {
+  "IdTripulacion" integer [pk, not null, increment]
+  "IdEmpleado" integer [not null]
+  "IdVuelo" integer [not null]
+  "Funcion" varchar(80) [not null]
+  "FechaHoraAsignacion" timestamp(6) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."UsosDeEstacionamientos" {
+  "IdUsoEstacionamiento" integer [pk, not null, increment]
+  "IdPasajero" integer [not null]
+  "IdEstacionamiento" integer [not null]
+  "PlacaVehiculo" varchar(20) [not null]
+  "FechaHoraEntrada" timestamp(6) [not null]
+  "FechaHoraSalida" timestamp(6)
+  "ImporteCobrado" numeric(19,4)
+  "IdMoneda" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Usuarios" {
+  "IdUsuario" integer [pk, not null, increment]
+  "NombreUsuario" varchar(50) [not null, unique]
+  "Correo" varchar(150) [not null, unique]
+  "ContrasenaHash" varchar(255) [not null]
+  "NombreCompleto" varchar(180) [not null]
+  "UltimoAcceso" timestamp(6)
+  "CreadoPor" integer
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "IdRol" integer [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Ventas" {
+  "IdVenta" integer [pk, not null, increment]
+  "IdCliente" integer [not null]
+  "FechaHoraVenta" timestamp(6) [not null]
+  "EstadoVenta" varchar(15) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."VentasDeBoletos" {
+  "IdVentaBoleto" integer [pk, not null, increment]
+  "IdVuelo" integer [not null]
+  "IdPago" integer [not null]
+  "IdVenta" integer [not null, unique]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."VentasDeProductos" {
+  "IdVentaProducto" integer [pk, not null, increment]
+  "IdVenta" integer [not null, unique]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."Vuelos" {
+  "IdVuelo" integer [pk, not null, increment]
+  "IdAerolinea" integer [not null]
+  "IdAeropuertoOrigen" integer [not null]
+  "IdAeropuertoDestino" integer [not null]
+  "IdAvion" integer [not null]
+  "IdSala" integer
+  "NumeroVuelo" varchar(15) [not null]
+  "SalidaProgramada" timestamp(6) [not null]
+  "LlegadaProgramada" timestamp(6) [not null]
+  "SalidaReal" timestamp(6)
+  "LlegadaReal" timestamp(6)
+  "EstadoVuelo" varchar(30) [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Table dbo."ZonasRestringidas" {
+  "IdZonaRestringida" integer [pk, not null, increment]
+  "IdAeropuerto" integer [not null]
+  "Nombre" varchar(100) [not null]
+  "Descripcion" varchar(250)
+  "NivelAcceso" integer [not null]
+  "CreadoPor" integer [not null]
+  "FechaCreacion" timestamp(6) [not null]
+  "ModificadoPor" integer
+  "FechaModificacion" timestamp(6)
+  "EliminadoPor" integer
+  "FechaEliminacion" timestamp(6)
+  "Estatus" boolean [not null]
+  "BajaLogica" boolean [not null]
+}
+
+Ref: dbo."AbonosDeEstacionamientos"."IdPasajero" > dbo."Pasajeros"."IdPasajero"
+Ref: dbo."AbonosDeEstacionamientos"."IdEstacionamiento" > dbo."Estacionamientos"."IdEstacionamiento"
+Ref: dbo."AbonosDeEstacionamientos"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."AbonosDeEstacionamientos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AbonosDeEstacionamientos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AbonosDeEstacionamientos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AccesosDeEstacionamientos"."IdEstacionamiento" > dbo."Estacionamientos"."IdEstacionamiento"
+Ref: dbo."AccesosDeEstacionamientos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AccesosDeEstacionamientos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AccesosDeEstacionamientos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aduanas"."IdTerminal" > dbo."Terminales"."IdTerminal"
+Ref: dbo."Aduanas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aduanas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aduanas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aerolineas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aerolineas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aerolineas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aeropuertos"."IdCiudad" > dbo."Ciudades"."IdCiudad"
+Ref: dbo."Aeropuertos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aeropuertos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aeropuertos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AgenciasDeViajes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AgenciasDeViajes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AgenciasDeViajes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AgentesDeViajes"."IdSucursal" > dbo."Sucursales"."IdSucursal"
+Ref: dbo."AgentesDeViajes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AgentesDeViajes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AgentesDeViajes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aseguradoras"."IdTipoAseguradora" > dbo."TiposDeAseguradoras"."IdTipoAseguradora"
+Ref: dbo."Aseguradoras"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aseguradoras"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aseguradoras"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Asientos"."IdAvion" > dbo."Aviones"."IdAvion"
+Ref: dbo."Asientos"."IdTipoAsiento" > dbo."TiposDeAsientos"."IdTipoAsiento"
+Ref: dbo."Asientos"."IdClaseVuelo" > dbo."ClasesDeVuelos"."IdClaseVuelo"
+Ref: dbo."Asientos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Asientos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Asientos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AsignacionesDePuertas"."IdVuelo" > dbo."Vuelos"."IdVuelo"
+Ref: dbo."AsignacionesDePuertas"."IdPuerta" > dbo."Puertas"."IdPuerta"
+Ref: dbo."AsignacionesDePuertas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AsignacionesDePuertas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AsignacionesDePuertas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AutorizacionesDeTransportes"."IdTransporte" > dbo."Transportes"."IdTransporte"
+Ref: dbo."AutorizacionesDeTransportes"."IdAeropuerto" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."AutorizacionesDeTransportes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AutorizacionesDeTransportes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."AutorizacionesDeTransportes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aviones"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aviones"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Aviones"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."BitacorasDeCambios"."UsuarioAccion" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."BitacorasDeCambios"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."BitacorasDeCambios"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."BitacorasDeCambios"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Boletos"."IdTipoEquipajeReserva" > dbo."TiposDeEquipajes"."IdTipoEquipaje"
+Ref: dbo."Boletos"."IdPasajero" > dbo."Pasajeros"."IdPasajero"
+Ref: dbo."Boletos"."IdVentaBoleto" > dbo."VentasDeBoletos"."IdVentaBoleto"
+Ref: dbo."Boletos"."IdTarifaVuelo" > dbo."TarifasDeVuelos"."IdTarifaVuelo"
+Ref: dbo."Boletos"."IdAsiento" > dbo."Asientos"."IdAsiento"
+Ref: dbo."Boletos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Boletos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Boletos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Boletos"."IdBoleto" - dbo."CheckIns"."IdBoleto"
+Ref: dbo."CheckIns"."IdTipoCheckIn" > dbo."TiposDeCheckIns"."IdTipoCheckIn"
+Ref: dbo."CheckIns"."IdIdentificacionPasajero" > dbo."IdentificacionesDePasajeros"."IdIdentificacionPasajero"
+Ref: dbo."CheckIns"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."CheckIns"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."CheckIns"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Ciudades"."IdEstado" > dbo."Estados"."IdEstado"
+Ref: dbo."Ciudades"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Ciudades"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Ciudades"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ClasesDeVuelos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ClasesDeVuelos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ClasesDeVuelos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Clientes"."IdTipoCliente" > dbo."TiposDeClientes"."IdTipoCliente"
+Ref: dbo."Clientes"."IdDatosFiscales" > dbo."DatosFiscales"."IdDatosFiscales"
+Ref: dbo."Clientes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Clientes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Clientes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."CodigosPostales"."IdCiudad" > dbo."Ciudades"."IdCiudad"
+Ref: dbo."CodigosPostales"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."CodigosPostales"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."CodigosPostales"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ComisionesDeAgencias"."IdConvenioAgenciaAerolinea" > dbo."ConveniosDeAgenciasConAerolineas"."IdConvenioAgenciaAerolinea"
+Ref: dbo."ComisionesDeAgencias"."IdVentaBoleto" > dbo."VentasDeBoletos"."IdVentaBoleto"
+Ref: dbo."ComisionesDeAgencias"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ComisionesDeAgencias"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ComisionesDeAgencias"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ComprasDeProductos"."IdProveedor" > dbo."Proveedores"."IdProveedor"
+Ref: dbo."ComprasDeProductos"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."ComprasDeProductos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ComprasDeProductos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ComprasDeProductos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Conductores"."IdTransporte" > dbo."Transportes"."IdTransporte"
+Ref: dbo."Conductores"."IdPaisEmisor" > dbo."Paises"."IdPais"
+Ref: dbo."Conductores"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Conductores"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Conductores"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ContratosDeTelecomunicaciones"."IdAeropuerto" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."ContratosDeTelecomunicaciones"."IdProveedor" > dbo."Proveedores"."IdProveedor"
+Ref: dbo."ContratosDeTelecomunicaciones"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."ContratosDeTelecomunicaciones"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ContratosDeTelecomunicaciones"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ContratosDeTelecomunicaciones"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ConveniosDeAgenciasConAerolineas"."IdAgenciaViaje" > dbo."AgenciasDeViajes"."IdAgenciaViaje"
+Ref: dbo."ConveniosDeAgenciasConAerolineas"."IdAerolinea" > dbo."Aerolineas"."IdAerolinea"
+Ref: dbo."ConveniosDeAgenciasConAerolineas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ConveniosDeAgenciasConAerolineas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ConveniosDeAgenciasConAerolineas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ConveniosDeEstacionamientos"."IdEstacionamiento" > dbo."Estacionamientos"."IdEstacionamiento"
+Ref: dbo."ConveniosDeEstacionamientos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ConveniosDeEstacionamientos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ConveniosDeEstacionamientos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ConveniosDeTransportes"."IdTransporte" > dbo."Transportes"."IdTransporte"
+Ref: dbo."ConveniosDeTransportes"."IdAgenciaViaje" > dbo."AgenciasDeViajes"."IdAgenciaViaje"
+Ref: dbo."ConveniosDeTransportes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ConveniosDeTransportes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ConveniosDeTransportes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Empleados"."IdEmpleado" - dbo."CredencialesDeEmpleados"."IdEmpleado"
+Ref: dbo."CredencialesDeEmpleados"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."CredencialesDeEmpleados"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."CredencialesDeEmpleados"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DatosFiscales"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DatosFiscales"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DatosFiscales"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DefinicionesDePermisos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DefinicionesDePermisos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DefinicionesDePermisos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Departamentos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Departamentos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Departamentos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DepartamentosPuestos"."IdDepartamento" > dbo."Departamentos"."IdDepartamento"
+Ref: dbo."DepartamentosPuestos"."IdPuesto" > dbo."Puestos"."IdPuesto"
+Ref: dbo."DepartamentosPuestos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DepartamentosPuestos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DepartamentosPuestos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeCambios"."IdCambio" > dbo."BitacorasDeCambios"."IdCambio"
+Ref: dbo."DetallesDeCambios"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeCambios"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeCambios"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeComprasDeProductos"."IdCompraProducto" > dbo."ComprasDeProductos"."IdCompraProducto"
+Ref: dbo."DetallesDeComprasDeProductos"."IdProducto" > dbo."Productos"."IdProducto"
+Ref: dbo."DetallesDeComprasDeProductos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeComprasDeProductos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeComprasDeProductos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeFacturas"."IdFactura" > dbo."Facturas"."IdFactura"
+Ref: dbo."DetallesDeFacturas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeFacturas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeFacturas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeNotasDeCreditos"."IdNotaCredito" > dbo."NotasDeCreditos"."IdNotaCredito"
+Ref: dbo."DetallesDeNotasDeCreditos"."IdDetalleFactura" > dbo."DetallesDeFacturas"."IdDetalleFactura"
+Ref: dbo."DetallesDeNotasDeCreditos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeNotasDeCreditos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeNotasDeCreditos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDePedidos"."IdTienda" > dbo."Tiendas"."IdTienda"
+Ref: dbo."DetallesDePedidos"."IdCompraProducto" > dbo."ComprasDeProductos"."IdCompraProducto"
+Ref: dbo."DetallesDePedidos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDePedidos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDePedidos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeReservas"."IdReservaAgencia" > dbo."ReservasDeAgencias"."IdReservaAgencia"
+Ref: dbo."DetallesDeReservas"."IdVuelo" > dbo."Vuelos"."IdVuelo"
+Ref: dbo."DetallesDeReservas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeReservas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeReservas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeVentasDeProductos"."IdVentaProducto" > dbo."VentasDeProductos"."IdVentaProducto"
+Ref: dbo."DetallesDeVentasDeProductos"."IdProducto" > dbo."Productos"."IdProducto"
+Ref: dbo."DetallesDeVentasDeProductos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeVentasDeProductos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DetallesDeVentasDeProductos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DiasDeSemanas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DiasDeSemanas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."DiasDeSemanas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Documentaciones"."IdBoleto" > dbo."Boletos"."IdBoleto"
+Ref: dbo."Documentaciones"."IdTipoDocumentacion" > dbo."TiposDeDocumentaciones"."IdTipoDocumentacion"
+Ref: dbo."Documentaciones"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Documentaciones"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Documentaciones"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Empleados"."IdAeropuerto" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."Empleados"."IdHorario" > dbo."Horarios"."IdHorario"
+Ref: dbo."Empleados"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Empleados"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Empleados"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."EmpleadosPuestos"."IdEmpleado" > dbo."Empleados"."IdEmpleado"
+Ref: dbo."EmpleadosPuestos"."IdPuesto" > dbo."Puestos"."IdPuesto"
+Ref: dbo."EmpleadosPuestos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."EmpleadosPuestos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."EmpleadosPuestos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Equipajes"."IdCheckIn" > dbo."CheckIns"."IdCheckIn"
+Ref: dbo."Equipajes"."IdTipoEquipaje" > dbo."TiposDeEquipajes"."IdTipoEquipaje"
+Ref: dbo."Equipajes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Equipajes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Equipajes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Escalas"."IdVuelo" > dbo."Vuelos"."IdVuelo"
+Ref: dbo."Escalas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Escalas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Escalas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Estacionamientos"."IdAeropuerto" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."Estacionamientos"."IdTipoEstacionamiento" > dbo."TiposDeEstacionamientos"."IdTipoEstacionamiento"
+Ref: dbo."Estacionamientos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Estacionamientos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Estacionamientos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Estados"."IdPais" > dbo."Paises"."IdPais"
+Ref: dbo."Estados"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Estados"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Estados"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Facturas"."IdDatosFiscales" > dbo."DatosFiscales"."IdDatosFiscales"
+Ref: dbo."Facturas"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."Ventas"."IdVenta" - dbo."Facturas"."IdVenta"
+Ref: dbo."Facturas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Facturas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Facturas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."FiltrosDeSeguridad"."IdPasajero" > dbo."Pasajeros"."IdPasajero"
+Ref: dbo."FiltrosDeSeguridad"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."FiltrosDeSeguridad"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."FiltrosDeSeguridad"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Horarios"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Horarios"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Horarios"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."HorariosDias"."IdHorario" > dbo."Horarios"."IdHorario"
+Ref: dbo."HorariosDias"."IdDiaSemana" > dbo."DiasDeSemanas"."IdDiaSemana"
+Ref: dbo."HorariosDias"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."HorariosDias"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."HorariosDias"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."IdentificacionesDePasajeros"."IdPasajero" > dbo."Pasajeros"."IdPasajero"
+Ref: dbo."IdentificacionesDePasajeros"."IdTipoIdentificacion" > dbo."TiposDeIdentificaciones"."IdTipoIdentificacion"
+Ref: dbo."IdentificacionesDePasajeros"."IdPaisEmisor" > dbo."Paises"."IdPais"
+Ref: dbo."IdentificacionesDePasajeros"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."IdentificacionesDePasajeros"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."IdentificacionesDePasajeros"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Impuestos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Impuestos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Impuestos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ImpuestosDeDetallesDeFacturas"."IdDetalleFactura" > dbo."DetallesDeFacturas"."IdDetalleFactura"
+Ref: dbo."ImpuestosDeDetallesDeFacturas"."IdImpuesto" > dbo."Impuestos"."IdImpuesto"
+Ref: dbo."ImpuestosDeDetallesDeFacturas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ImpuestosDeDetallesDeFacturas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ImpuestosDeDetallesDeFacturas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."LineasTelefonicas"."IdContratoTelecomunicaciones" > dbo."ContratosDeTelecomunicaciones"."IdContratoTelecomunicaciones"
+Ref: dbo."LineasTelefonicas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."LineasTelefonicas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."LineasTelefonicas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Llamadas"."IdTelefono" > dbo."Telefonos"."IdTelefono"
+Ref: dbo."Llamadas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Llamadas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Llamadas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Migraciones"."IdPasajero" > dbo."Pasajeros"."IdPasajero"
+Ref: dbo."Migraciones"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Migraciones"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Migraciones"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Monedas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Monedas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Monedas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."MotivosDeViajes"."IdPasajero" > dbo."Pasajeros"."IdPasajero"
+Ref: dbo."MotivosDeViajes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."MotivosDeViajes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."MotivosDeViajes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."NotasDeCreditos"."IdFactura" > dbo."Facturas"."IdFactura"
+Ref: dbo."NotasDeCreditos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."NotasDeCreditos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."NotasDeCreditos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."OperacionesDeAerolineasEnTerminales"."IdTerminal" > dbo."Terminales"."IdTerminal"
+Ref: dbo."OperacionesDeAerolineasEnTerminales"."IdAerolinea" > dbo."Aerolineas"."IdAerolinea"
+Ref: dbo."OperacionesDeAerolineasEnTerminales"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."OperacionesDeAerolineasEnTerminales"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."OperacionesDeAerolineasEnTerminales"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Pagos"."IdTipoPago" > dbo."TiposDePagos"."IdTipoPago"
+Ref: dbo."Pagos"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."Pagos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Pagos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Pagos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Paises"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Paises"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Paises"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PaquetesDeViajes"."IdAgenciaViaje" > dbo."AgenciasDeViajes"."IdAgenciaViaje"
+Ref: dbo."PaquetesDeViajes"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."PaquetesDeViajes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PaquetesDeViajes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PaquetesDeViajes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ParadasDeTransportes"."IdRutaTransporte" > dbo."RutasDeTransportes"."IdRutaTransporte"
+Ref: dbo."ParadasDeTransportes"."IdCiudad" > dbo."Ciudades"."IdCiudad"
+Ref: dbo."ParadasDeTransportes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ParadasDeTransportes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ParadasDeTransportes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Pasajeros"."IdUsuario" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Pasajeros"."IdDatosFiscales" > dbo."DatosFiscales"."IdDatosFiscales"
+Ref: dbo."Pasajeros"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Pasajeros"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Pasajeros"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Permisos"."IdRol" > dbo."Roles"."IdRol"
+Ref: dbo."Permisos"."IdDefinicionPermiso" > dbo."DefinicionesDePermisos"."IdDefinicionPermiso"
+Ref: dbo."Permisos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Permisos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Permisos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Pistas"."IdAeropuerto" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."Pistas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Pistas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Pistas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PoliticasDeAccesos"."IdRedInternet" > dbo."RedesDeInternet"."IdRedInternet"
+Ref: dbo."PoliticasDeAccesos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PoliticasDeAccesos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PoliticasDeAccesos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PolizasDeSeguros"."IdBoleto" > dbo."Boletos"."IdBoleto"
+Ref: dbo."PolizasDeSeguros"."IdAseguradora" > dbo."Aseguradoras"."IdAseguradora"
+Ref: dbo."PolizasDeSeguros"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."PolizasDeSeguros"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PolizasDeSeguros"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PolizasDeSeguros"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Productos"."IdTipoProducto" > dbo."TiposDeProductos"."IdTipoProducto"
+Ref: dbo."Productos"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."Productos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Productos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Productos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Proveedores"."IdTipoProveedor" > dbo."TiposDeProveedores"."IdTipoProveedor"
+Ref: dbo."Proveedores"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Proveedores"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Proveedores"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Puertas"."IdSala" > dbo."Salas"."IdSala"
+Ref: dbo."Puertas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Puertas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Puertas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Puestos"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."Puestos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Puestos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Puestos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PuntosDeAcceso"."IdRedInternet" > dbo."RedesDeInternet"."IdRedInternet"
+Ref: dbo."PuntosDeAcceso"."IdTerminal" > dbo."Terminales"."IdTerminal"
+Ref: dbo."PuntosDeAcceso"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PuntosDeAcceso"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."PuntosDeAcceso"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."RedesDeInternet"."IdContratoTelecomunicaciones" > dbo."ContratosDeTelecomunicaciones"."IdContratoTelecomunicaciones"
+Ref: dbo."RedesDeInternet"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."RedesDeInternet"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."RedesDeInternet"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."RegistrosDeAccesos"."IdCredencialEmpleado" > dbo."CredencialesDeEmpleados"."IdCredencialEmpleado"
+Ref: dbo."RegistrosDeAccesos"."IdZonaRestringida" > dbo."ZonasRestringidas"."IdZonaRestringida"
+Ref: dbo."RegistrosDeAccesos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."RegistrosDeAccesos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."RegistrosDeAccesos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ReservasDeAgencias"."IdPasajero" > dbo."Pasajeros"."IdPasajero"
+Ref: dbo."ReservasDeAgencias"."IdAgenteViaje" > dbo."AgentesDeViajes"."IdAgenteViaje"
+Ref: dbo."ReservasDeAgencias"."IdPaqueteViaje" > dbo."PaquetesDeViajes"."IdPaqueteViaje"
+Ref: dbo."ReservasDeAgencias"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."ReservasDeAgencias"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ReservasDeAgencias"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ReservasDeAgencias"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ReservasDeEstacionamientos"."IdPasajero" > dbo."Pasajeros"."IdPasajero"
+Ref: dbo."ReservasDeEstacionamientos"."IdTarifaEstacionamiento" > dbo."TarifasDeEstacionamientos"."IdTarifaEstacionamiento"
+Ref: dbo."ReservasDeEstacionamientos"."IdReservaAgencia" > dbo."ReservasDeAgencias"."IdReservaAgencia"
+Ref: dbo."ReservasDeEstacionamientos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ReservasDeEstacionamientos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ReservasDeEstacionamientos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ReservasDeTransportes"."IdPasajero" > dbo."Pasajeros"."IdPasajero"
+Ref: dbo."ReservasDeTransportes"."IdServicioTransporte" > dbo."ServiciosDeTransportes"."IdServicioTransporte"
+Ref: dbo."ReservasDeTransportes"."IdTarifaTransporte" > dbo."TarifasDeTransportes"."IdTarifaTransporte"
+Ref: dbo."ReservasDeTransportes"."IdReservaAgencia" > dbo."ReservasDeAgencias"."IdReservaAgencia"
+Ref: dbo."ReservasDeTransportes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ReservasDeTransportes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ReservasDeTransportes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Roles"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Roles"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Roles"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."RutasDeTransportes"."IdAeropuerto" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."RutasDeTransportes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."RutasDeTransportes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."RutasDeTransportes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Salas"."IdTerminal" > dbo."Terminales"."IdTerminal"
+Ref: dbo."Salas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Salas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Salas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ServiciosDeTransportes"."IdTransporte" > dbo."Transportes"."IdTransporte"
+Ref: dbo."ServiciosDeTransportes"."IdRutaTransporte" > dbo."RutasDeTransportes"."IdRutaTransporte"
+Ref: dbo."ServiciosDeTransportes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ServiciosDeTransportes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ServiciosDeTransportes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."SesionesDeInternet"."IdCliente" > dbo."Clientes"."IdCliente"
+Ref: dbo."SesionesDeInternet"."IdPuntoAcceso" > dbo."PuntosDeAcceso"."IdPuntoAcceso"
+Ref: dbo."SesionesDeInternet"."IdPoliticaAcceso" > dbo."PoliticasDeAccesos"."IdPoliticaAcceso"
+Ref: dbo."SesionesDeInternet"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."SesionesDeInternet"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."SesionesDeInternet"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Sucursales"."IdAgenciaViaje" > dbo."AgenciasDeViajes"."IdAgenciaViaje"
+Ref: dbo."Sucursales"."IdAeropuerto" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."Sucursales"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Sucursales"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Sucursales"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TarifasDeEstacionamientos"."IdEstacionamiento" > dbo."Estacionamientos"."IdEstacionamiento"
+Ref: dbo."TarifasDeEstacionamientos"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."TarifasDeEstacionamientos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TarifasDeEstacionamientos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TarifasDeEstacionamientos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TarifasDeTransportes"."IdRutaTransporte" > dbo."RutasDeTransportes"."IdRutaTransporte"
+Ref: dbo."TarifasDeTransportes"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."TarifasDeTransportes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TarifasDeTransportes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TarifasDeTransportes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TarifasDeVuelos"."IdVuelo" > dbo."Vuelos"."IdVuelo"
+Ref: dbo."TarifasDeVuelos"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."TarifasDeVuelos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TarifasDeVuelos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TarifasDeVuelos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Telefonos"."IdLineaTelefonica" > dbo."LineasTelefonicas"."IdLineaTelefonica"
+Ref: dbo."Telefonos"."IdTerminal" > dbo."Terminales"."IdTerminal"
+Ref: dbo."Telefonos"."IdDepartamento" > dbo."Departamentos"."IdDepartamento"
+Ref: dbo."Telefonos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Telefonos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Telefonos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Terminales"."IdAeropuerto" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."Terminales"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Terminales"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Terminales"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Tiendas"."IdAeropuerto" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."Tiendas"."IdTipoTienda" > dbo."TiposDeTiendas"."IdTipoTienda"
+Ref: dbo."Tiendas"."IdEmpleadoResponsable" > dbo."Empleados"."IdEmpleado"
+Ref: dbo."Tiendas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Tiendas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Tiendas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeAseguradoras"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeAseguradoras"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeAseguradoras"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeAsientos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeAsientos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeAsientos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeCheckIns"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeCheckIns"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeCheckIns"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeClientes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeClientes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeClientes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeDocumentaciones"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeDocumentaciones"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeDocumentaciones"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeEquipajes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeEquipajes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeEquipajes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeEstacionamientos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeEstacionamientos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeEstacionamientos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeIdentificaciones"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeIdentificaciones"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeIdentificaciones"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDePagos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDePagos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDePagos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeProductos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeProductos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeProductos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeProveedores"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeProveedores"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeProveedores"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeTiendas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeTiendas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeTiendas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeTransportes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeTransportes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."TiposDeTransportes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Transportes"."IdTipoTransporte" > dbo."TiposDeTransportes"."IdTipoTransporte"
+Ref: dbo."Transportes"."IdPaisRegistro" > dbo."Paises"."IdPais"
+Ref: dbo."Transportes"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Transportes"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Transportes"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Tripulaciones"."IdEmpleado" > dbo."Empleados"."IdEmpleado"
+Ref: dbo."Tripulaciones"."IdVuelo" > dbo."Vuelos"."IdVuelo"
+Ref: dbo."Tripulaciones"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Tripulaciones"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Tripulaciones"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."UsosDeEstacionamientos"."IdPasajero" > dbo."Pasajeros"."IdPasajero"
+Ref: dbo."UsosDeEstacionamientos"."IdEstacionamiento" > dbo."Estacionamientos"."IdEstacionamiento"
+Ref: dbo."UsosDeEstacionamientos"."IdMoneda" > dbo."Monedas"."IdMoneda"
+Ref: dbo."UsosDeEstacionamientos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."UsosDeEstacionamientos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."UsosDeEstacionamientos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Usuarios"."IdRol" > dbo."Roles"."IdRol"
+Ref: dbo."Usuarios"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Usuarios"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Usuarios"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Ventas"."IdCliente" > dbo."Clientes"."IdCliente"
+Ref: dbo."Ventas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Ventas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Ventas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."VentasDeBoletos"."IdVuelo" > dbo."Vuelos"."IdVuelo"
+Ref: dbo."VentasDeBoletos"."IdPago" > dbo."Pagos"."IdPago"
+Ref: dbo."Ventas"."IdVenta" - dbo."VentasDeBoletos"."IdVenta"
+Ref: dbo."VentasDeBoletos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."VentasDeBoletos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."VentasDeBoletos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Ventas"."IdVenta" - dbo."VentasDeProductos"."IdVenta"
+Ref: dbo."VentasDeProductos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."VentasDeProductos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."VentasDeProductos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Vuelos"."IdAerolinea" > dbo."Aerolineas"."IdAerolinea"
+Ref: dbo."Vuelos"."IdAeropuertoOrigen" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."Vuelos"."IdAeropuertoDestino" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."Vuelos"."IdAvion" > dbo."Aviones"."IdAvion"
+Ref: dbo."Vuelos"."IdSala" > dbo."Salas"."IdSala"
+Ref: dbo."Vuelos"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Vuelos"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."Vuelos"."EliminadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ZonasRestringidas"."IdAeropuerto" > dbo."Aeropuertos"."IdAeropuerto"
+Ref: dbo."ZonasRestringidas"."CreadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ZonasRestringidas"."ModificadoPor" > dbo."Usuarios"."IdUsuario"
+Ref: dbo."ZonasRestringidas"."EliminadoPor" > dbo."Usuarios"."IdUsuario"

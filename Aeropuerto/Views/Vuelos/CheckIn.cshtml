@@ -1,0 +1,54 @@
+@model CheckInDeVuelo
+@{
+    ViewData["Title"] = "Check-in";
+}
+<section class="shell page">
+    <a class="back" asp-action="MisBoletos">Mis vuelos</a>
+    <div class="panel form-panel">
+        <h1>Check-in</h1>
+        <p><strong>Aerolínea</strong> · @Model.Boleto.Aerolinea</p>
+        <p class="muted">@Model.Boleto.Pasajero · @Model.Boleto.Vuelo · @Model.Boleto.Origen – @Model.Boleto.Destino · Asiento @Model.Boleto.Asiento</p>
+        @if (Model.Boleto.FechaNacimiento is DateOnly nacimiento)
+        {
+            <p class="muted">Fecha de nacimiento · @nacimiento.ToString("dd/MM/yyyy")</p>
+        }
+        <partial name="_Abordaje" model="(Model.Boleto.Origen, Model.Boleto.Abordaje)" />
+        <form asp-action="CheckIn" method="post">
+            <input asp-for="Datos.IdBoleto" type="hidden">
+            <div asp-validation-summary="All" class="validation" role="status"></div>
+            @if (Model.EsInternacional)
+            {
+                <h2>Pasaporte</h2>
+                <div class="fields">
+                    <div class="field">
+                        <label asp-for="Datos.NumeroPasaporte">Número de pasaporte</label>
+                        <input asp-for="Datos.NumeroPasaporte" autocomplete="off" maxlength="60" required>
+                    </div>
+                    <div class="field">
+                        <label asp-for="Datos.PaisEmisor">País emisor</label>
+                        <select asp-for="Datos.PaisEmisor" required>
+                            <option value="">Selecciona un país</option>
+                            @foreach (var pais in Model.Paises)
+                            {
+                                <option value="@pais.Id">@pais.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label asp-for="Datos.Vencimiento">Fecha de vencimiento</label>
+                        <input asp-for="Datos.Vencimiento" type="date" required>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="notice">Presenta tu identificación oficial vigente en el aeropuerto.</p>
+            }
+            <label class="terms-acceptance">
+                <input asp-for="Datos.ConfirmaDatos" required>
+                Confirmo que los datos del pasajero son correctos.
+            </label>
+            <button class="button primary" type="submit">Realizar check-in</button>
+        </form>
+    </div>
+</section>

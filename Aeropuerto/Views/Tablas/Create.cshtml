@@ -1,0 +1,17 @@
+@model RegistroDeTabla
+@inject MotorDeDatos Motor
+@{
+    ViewData["Title"] = "Nuevo registro";
+}
+<section class="shell page">
+    <a class="back" asp-action="Index">@Model.Tabla</a>
+    <div class="page-heading">
+        <div><h1>Nuevo registro</h1><p class="muted">Base activa · @Motor.Etiqueta</p></div>
+        <button class="button primary" type="submit" form="registro-form">Guardar registro</button>
+    </div>
+    <form id="registro-form" class="panel form-panel" asp-action="Create" method="post">
+        <partial name="~/Views/Tablas/_Campos.cshtml" model="Model" />
+        <button class="button primary" type="submit">Guardar registro</button>
+        <a class="button outline" asp-action="Index">Cancelar</a>
+    </form>
+</section>

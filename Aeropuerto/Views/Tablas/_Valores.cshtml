@@ -1,0 +1,7 @@
+@model RegistroDeTabla
+<dl class="record">
+    @foreach (var campo in Model.Campos)
+    {
+        <div><dt>@campo.Etiqueta</dt><dd>@(campo.Valor.Length == 0 ? "—" : campo.Valor)</dd></div>
+    }
+</dl>

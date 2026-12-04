@@ -1,0 +1,22 @@
+@model BoletoComprado
+@{
+    ViewData["Title"] = "Pase de abordar";
+}
+<section class="shell page">
+    <a class="back" asp-action="MisBoletos">Mis vuelos</a>
+    <div class="panel form-panel boarding-pass">
+        <header class="boarding-header">
+            <h1>Pase de abordar</h1>
+            <p>@Model.Pasajero · @Model.Vuelo · @Model.Origen – @Model.Destino</p>
+        </header>
+        <partial name="_Abordaje" model="(Model.Origen, Model.Abordaje)" />
+        <dl class="record">
+            <div><dt>Aerolínea</dt><dd>@Model.Aerolinea</dd></div>
+            <div><dt>Salida local</dt><dd>@HorasDelPortal.Mostrar(Model.Salida, Model.Zona)</dd></div>
+            <div><dt>Asiento</dt><dd>@Model.Asiento · @Model.Clase</dd></div>
+            <div><dt>Boleto</dt><dd>@Model.Codigo</dd></div>
+            <div><dt>Código de abordaje</dt><dd>@Model.Pase</dd></div>
+        </dl>
+        <p>Ten a la mano el documento que ingresaste para que el personal del aeropuerto verifique tu identidad.</p>
+    </div>
+</section>

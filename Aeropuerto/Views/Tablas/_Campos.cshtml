@@ -1,0 +1,57 @@
+@model RegistroDeTabla
+<div asp-validation-summary="All" class="validation" role="status"></div>
+<input type="hidden" name="motor" value="@Model.Motor">
+<div class="fields">
+    @foreach (var campo in Model.Campos)
+    {
+        var id = "campo-" + campo.Nombre;
+        var nombre = "campo." + campo.Nombre;
+        <div class="field">
+            <label for="@id">@(campo.Tipo == "rol" ? "Rol" : campo.Etiqueta)</label>
+            @if (campo.Tipo == "rol")
+            {
+                <select id="@id" name="@nombre" required>
+                    @foreach (var rol in Model.Roles)
+                    {
+                        <option value="@rol.Id" selected="@(campo.Valor == rol.Id.ToString())">@rol.Nombre</option>
+                    }
+                </select>
+            }
+            else if (campo.Tipo == "bool" || campo.Nombre == "Estatus")
+            {
+                <select id="@id" name="@nombre" required="@campo.Obligatorio">
+                    <option value="" selected="@(campo.Valor.Length == 0)">Selecciona un valor</option>
+                    @if (campo.Nombre == "Estatus")
+                    {
+                        <option value="1" selected="@(campo.Valor == "1")">1 · Activo</option>
+                        <option value="0" selected="@(campo.Valor == "0")">0 · Inactivo</option>
+                    }
+                    else
+                    {
+                        <option value="true" selected="@(campo.Valor == "true")">Sí</option>
+                        <option value="false" selected="@(campo.Valor == "false")">No</option>
+                    }
+                </select>
+            }
+            else
+            {
+                <input id="@id" name="@nombre" type="@campo.Tipo" value="@campo.Valor"
+                       maxlength="@campo.Longitud" required="@campo.Obligatorio"
+                       autocomplete="@(campo.Tipo == "password" ? "new-password" : null)"
+                       step="@(campo.Tipo is "number" or "time" or "datetime-local" ? "any" : null)">
+            }
+            @if (campo.Zona is not null)
+            {
+                <small>Zona horaria · @campo.Zona</small>
+            }
+            @if (campo.Referencia is not null)
+            {
+                <small>Identificador en <a asp-controller="@(campo.Referencia + "Admin")" asp-action="Index" target="_blank" rel="noopener">@campo.Referencia</a></small>
+            }
+            @if (campo.Tipo == "password" && Model.Id is not null)
+            {
+                <small>Escribe una contraseña únicamente si deseas cambiarla.</small>
+            }
+        </div>
+    }
+</div>

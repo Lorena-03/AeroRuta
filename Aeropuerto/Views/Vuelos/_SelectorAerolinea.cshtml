@@ -1,0 +1,11 @@
+@model SelectorAerolinea
+<label class="field airline-select">
+    Aerolínea
+    <select name="Aerolinea">
+        <option value="">Todas las aerolíneas</option>
+        @foreach (var aerolinea in Model.Opciones)
+        {
+            <option value="@aerolinea.Id" selected="@(Model.Seleccionada == aerolinea.Id)">@aerolinea.Nombre</option>
+        }
+    </select>
+</label>

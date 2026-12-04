@@ -1,0 +1,65 @@
+@model Buscador
+@{
+    ViewData["Title"] = "Encuentra tu vuelo";
+}
+<section class="hero" aria-labelledby="titulo-hero">
+    <div class="shell hero-inner">
+        <h1 id="titulo-hero">Tu próximo viaje<br> empieza aquí.</h1>
+        <p>Busca vuelos y elige el itinerario para tu viaje.</p>
+    </div>
+</section>
+
+<section class="shell search-shell" aria-labelledby="titulo-buscador">
+    <div class="panel search-panel">
+        <div class="search-heading">
+            <div class="round-icon" aria-hidden="true">✈</div>
+            <h2 id="titulo-buscador">Encuentra tu vuelo</h2>
+        </div>
+        @if (Model.Aviso is not null)
+        {
+            <p class="notice" role="status">@Model.Aviso</p>
+        }
+        else if (Model.Aeropuertos.Length < 2)
+        {
+            <p class="notice" role="status">Tu base necesita al menos dos aeropuertos activos para buscar vuelos.</p>
+        }
+        <div asp-validation-summary="All" class="validation" role="status"></div>
+        <form asp-action="Resultados" method="get" data-flight-search>
+            <input type="hidden" name="Motor" value="@Model.Datos.Motor">
+            <div class="search-preferences">
+                <fieldset class="trip-type">
+                    <legend class="sr-only">Tipo de viaje</legend>
+                    <label><input type="radio" name="Viaje" value="ida" checked="@(Model.Datos.Viaje != "redondo")"> Solo ida</label>
+                    <label><input type="radio" name="Viaje" value="redondo" checked="@(Model.Datos.Viaje == "redondo")"> Ida y vuelta</label>
+                </fieldset>
+                <partial name="_SelectorAerolinea" model="new SelectorAerolinea(Model.Aerolineas, Model.Datos.Aerolinea)" />
+            </div>
+            <div class="search-fields">
+                <label>Origen
+                    <select name="Origen" required>
+                        <option value="">Elige un aeropuerto</option>
+                        @foreach (var aeropuerto in Model.Aeropuertos)
+                        {
+                            <option value="@aeropuerto.Id" selected="@(Model.Datos.Origen == aeropuerto.Id)">@aeropuerto.Codigo · @aeropuerto.Nombre</option>
+                        }
+                    </select>
+                </label>
+                <label>Destino
+                    <select name="Destino" required>
+                        <option value="">Elige un aeropuerto</option>
+                        @foreach (var aeropuerto in Model.Aeropuertos)
+                        {
+                            <option value="@aeropuerto.Id" selected="@(Model.Datos.Destino == aeropuerto.Id)">@aeropuerto.Codigo · @aeropuerto.Nombre</option>
+                        }
+                    </select>
+                </label>
+                <partial name="_FechaViaje" model='new SelectorDeFecha("Salida", "Salida", Model.Datos.Salida, Model.Desde, Model.Hasta, true)' />
+                <partial name="_FechaViaje" model='new SelectorDeFecha("Regreso", "Regreso", Model.Datos.Regreso, Model.Desde, Model.Hasta, Model.Datos.Viaje == "redondo")' />
+                <label>Pasajeros
+                    <input type="number" min="1" max="9" name="Cantidad" value="@Model.Datos.Cantidad" required>
+                </label>
+                <button class="button primary" type="submit" disabled="@(Model.Aeropuertos.Length < 2)">Buscar vuelos</button>
+            </div>
+        </form>
+    </div>
+</section>

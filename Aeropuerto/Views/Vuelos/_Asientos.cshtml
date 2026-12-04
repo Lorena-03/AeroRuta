@@ -1,0 +1,63 @@
+@using System.Globalization
+@model SelectorDeAsiento
+@{
+    var filas = Model.Tramo.Cabina.GroupBy(a => a.Fila).OrderBy(g => g.Key).ToArray();
+    var columnas = Model.Tramo.Cabina.Select(a => a.Columna).Distinct().OrderBy(c => c).ToArray();
+    var mitad = columnas.Length / 2;
+    var plantilla = columnas.Length < 2
+        ? "1.25rem minmax(1.7rem, 2.75rem)"
+        : $"1.25rem repeat({mitad}, minmax(1.7rem, 2.75rem)) .85rem repeat({columnas.Length - mitad}, minmax(1.7rem, 2.75rem))";
+    var asignado = Model.Tramo.Asignados?.ElementAtOrDefault(Model.Pasajero);
+    var moneda = Model.Tramo.Oferta.Moneda.Trim();
+    var campo = $"Datos.Pasajeros[{Model.Pasajero}].Tramos[{Model.Tramo.Indice}].Asiento";
+}
+<div class="seat-selection">
+    <label class="seat-auto">
+        <input type="radio" name="@campo" value="0" checked="@(Model.Seleccionado == 0)" required data-seat-auto data-flight="@Model.Tramo.Oferta.Vuelo">
+        <span>Asignación automática · sin costo <strong data-auto-text>@(asignado is null ? "" : $"· {asignado.Numero} · {asignado.Clase}")</strong></span>
+    </label>
+<details class="selector-asientos" open="@(Model.Seleccionado > 0)">
+    <summary>Cambiar asiento <span data-seat-choice></span></summary>
+    <div class="seat-key" aria-label="Disponibilidad">
+        <span>Disponible</span><span>Ocupado</span><span>Seleccionado</span>
+    </div>
+    <ul class="seat-fares" aria-label="Costos por clase">
+        @foreach (var clase in Model.Tramo.Cabina.DistinctBy(a => a.Clase).OrderBy(a => AsignacionDeAsientos.Suplemento(Model.Tramo.Oferta.Precio, a)))
+        {
+            <li>@clase.Clase · +@AsignacionDeAsientos.Suplemento(Model.Tramo.Oferta.Precio, clase).ToString("N2") @moneda</li>
+        }
+    </ul>
+    <fieldset class="cabina" style="--seat-grid: @plantilla">
+        <legend class="sr-only">Asientos de @Model.Tramo.Nombre, pasajero @(Model.Pasajero + 1)</legend>
+        <div class="cabina-nariz" aria-hidden="true">Frente</div>
+        @foreach (var fila in filas)
+        {
+            <div class="cabina-fila">
+                <span class="nro-fila" aria-hidden="true">@fila.Key</span>
+                @for (var i = 0; i < columnas.Length; i++)
+                {
+                    @if (i == mitad && columnas.Length > 1) { <span class="pasillo" aria-hidden="true"></span> }
+                    var asiento = fila.FirstOrDefault(a => a.Columna == columnas[i]);
+                    if (asiento is null)
+                    {
+                        <span aria-hidden="true"></span>
+                    }
+                    else
+                    {
+                        var precio = AsignacionDeAsientos.Suplemento(Model.Tramo.Oferta.Precio, asiento);
+                        <label class="asiento" title="@asiento.Numero · @asiento.Clase · @asiento.Tipo · +@precio.ToString("N2") @moneda">
+                            <input type="radio" name="@campo" value="@asiento.Id" disabled="@asiento.Ocupado"
+                                   checked="@(!asiento.Ocupado && asiento.Id == Model.Seleccionado)" required
+                                   aria-label="@asiento.Numero, @asiento.Clase, @asiento.Tipo, @precio.ToString("N2") @moneda@(asiento.Ocupado ? ", ocupado" : "")"
+                                   data-seat data-flight="@Model.Tramo.Oferta.Vuelo" data-seat-text="@asiento.Numero · @asiento.Clase"
+                                   data-price="@precio.ToString(CultureInfo.InvariantCulture)" data-row="@asiento.Fila" data-column="@asiento.Columna">
+                            <span>@asiento.Numero</span>
+                        </label>
+                    }
+                }
+            </div>
+        }
+    </fieldset>
+    <p class="seat-class">Selecciona un asiento para ver el costo del cambio.</p>
+</details>
+</div>

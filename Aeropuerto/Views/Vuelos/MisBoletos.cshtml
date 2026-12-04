@@ -1,0 +1,60 @@
+@model BoletoComprado[]
+@inject ViajesDelCliente Viajes
+@{
+    ViewData["Title"] = "Mis vuelos";
+}
+<section class="shell page">
+    <div class="page-heading">
+        <div><h1>Mis vuelos</h1><p class="muted">Consulta tus boletos y realiza el check-in cuando esté disponible.</p></div>
+        <a class="button outline" asp-action="Index">Buscar vuelos</a>
+    </div>
+    @if (Model.Length == 0)
+    {
+        <p class="panel empty">Aún no tienes vuelos registrados.</p>
+    }
+    @foreach (var grupo in Model.GroupBy(b => b.Referencia))
+    {
+        <section class="panel ticket-group">
+            <div class="page-heading">
+                <h2>Reserva @grupo.Key</h2>
+                <span class="status">@(grupo.First().PagoSimulado ? "Pago simulado aprobado" : grupo.First().EstadoPago == "CONFIRMADO" ? "Pago confirmado" : "Pago " + grupo.First().EstadoPago.ToLowerInvariant())</span>
+            </div>
+            @foreach (var boleto in grupo)
+            {
+                <article class="boleto">
+                    <div>
+                        <strong>@boleto.Origen – @boleto.Destino</strong>
+                        <span>@boleto.Aerolinea</span>
+                        <span>@boleto.Vuelo · @HorasDelPortal.Mostrar(boleto.Salida, boleto.Zona)</span>
+                        @if (boleto.Vuelo.StartsWith(Oferta.PrefijoBajoDemanda, StringComparison.Ordinal))
+                        {
+                            <span>Bajo demanda · horario generado</span>
+                        }
+                    </div>
+                    <div><strong>@boleto.Pasajero</strong><span>Boleto @boleto.Codigo</span></div>
+                    <div><strong>Asiento @(boleto.Asiento ?? "pendiente")</strong><span>@boleto.Clase</span>
+                    @if (boleto.Equipaje is string equipaje)
+                    {
+                        var etiqueta = equipaje.EndsWith("kg+", StringComparison.Ordinal)
+                            ? equipaje : $"{equipaje} · {boleto.PesoEquipaje} kg";
+                        <span>@etiqueta</span>
+                    }</div>
+                    <div>
+                        @if (boleto.Pase is not null)
+                        {
+                            <a class="button outline" asp-action="Pase" asp-route-id="@boleto.Id">Ver pase de abordar</a>
+                        }
+                        else if (Viajes.PuedeCheckIn(boleto))
+                        {
+                            <a class="button primary" asp-action="CheckIn" asp-route-id="@boleto.Id">Hacer check-in</a>
+                        }
+                        else
+                        {
+                            <span class="muted">@Viajes.EstadoCheckIn(boleto)</span>
+                        }
+                    </div>
+                </article>
+            }
+        </section>
+    }
+</section>

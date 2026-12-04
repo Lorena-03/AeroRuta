@@ -1,0 +1,27 @@
+@model RegistroDeTabla
+@{
+    ViewData["Title"] = "Confirmar baja";
+}
+<section class="shell page">
+    <a class="back" asp-action="Details" asp-route-id="@Model.Id">@Model.Tabla · Registro @Model.Id</a>
+    <h1>Confirmar baja</h1>
+    <div class="panel form-panel">
+        @if (Model.Estatus == MotorDeDatos.Activo)
+        {
+            <h2>¿Estás seguro de que deseas desactivar este registro?</h2>
+            <p>El registro permanecerá guardado con estatus 0.</p>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                <div asp-validation-summary="All" class="validation" role="status"></div>
+                <input type="hidden" name="motor" value="@Model.Motor">
+                <button class="button danger" type="submit">Desactivar registro</button>
+                <a class="button outline" asp-action="Details" asp-route-id="@Model.Id">Cancelar</a>
+            </form>
+        }
+        else
+        {
+            <p>Estatus actual · 0</p>
+            <a class="button outline" asp-action="Details" asp-route-id="@Model.Id">Volver a detalles</a>
+        }
+        <partial name="~/Views/Tablas/_Valores.cshtml" model="Model" />
+    </div>
+</section>
