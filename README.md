@@ -2,8 +2,8 @@
 
 **AeroRuta** es un proyecto integrador del Instituto Tecnológico Superior de Monclova. Reúne en un portal web la búsqueda de vuelos de distintas aerolíneas, la compra de boletos, el check-in y la administración de datos aeroportuarios. La aplicación usa Microsoft SQL Server y PostgreSQL y permite cambiar entre ellos desde la interfaz.
 
-- [Memoria técnica de las cuatro materias](documentacion/memoria-tecnica/README.md)
-- [Presentación de la exposición](documentacion/presentacion/README.md)
+- [Memoria técnica de las cuatro materias](documentacion/memoria-tecnica/README.md) · [Descargar PDF](https://raw.githubusercontent.com/Lorena-03/AeroRuta/refs/heads/main/documentacion/memoria-tecnica/Memoria_Tecnica_AeroRuta.pdf)
+- [Presentación de la exposición](documentacion/presentacion/README.md) · [Descargar PDF](https://raw.githubusercontent.com/Lorena-03/AeroRuta/refs/heads/main/documentacion/presentacion/Presentacion_AeroRuta_Equipo_6.pdf)
 - [Instalación y configuración de la aplicación](Aeropuerto/README.md)
 - [Diagramas y diccionario de datos](documentacion/README.md)
 

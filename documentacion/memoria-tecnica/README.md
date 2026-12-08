@@ -2,7 +2,9 @@
 
 Documento de 243 páginas del proyecto integrador AeroRuta, presentado en el Instituto Tecnológico Superior de Monclova. Reúne el análisis de la solución, el diseño y la implementación de la base de datos, la infraestructura de red y el trabajo normativo y contractual.
 
-[Abrir la memoria técnica en PDF](Memoria_Tecnica_AeroRuta.pdf)
+[Descargar la memoria técnica en PDF](https://raw.githubusercontent.com/Lorena-03/AeroRuta/refs/heads/main/documentacion/memoria-tecnica/Memoria_Tecnica_AeroRuta.pdf)
+
+Abre el archivo descargado con tu lector de PDF.
 
 ## Guía de lectura
 
