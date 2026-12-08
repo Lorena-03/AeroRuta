@@ -9,7 +9,9 @@
 
 ## Qué resuelve el proyecto
 
-AeroRuta concentra en un mismo buscador la consulta de rutas, horarios y tarifas. El pasajero puede comparar alternativas y completar el proceso desde la compra hasta el pase de abordar. El administrador usa la misma aplicación para gestionar los registros y catálogos de la base activa.
+AeroRuta **integra diferentes aerolíneas en un solo sitio**, permitiendo a los clientes consultar las opciones de vuelos disponibles, seleccionar la aerolínea de su preferencia, comparar alternativas y realizar la compra de sus boletos sin necesidad de acceder a múltiples páginas web.
+
+Después de la compra, el pasajero puede completar el check-in y consultar su pase de abordar. El administrador usa la misma aplicación para gestionar los registros y catálogos de la base activa.
 
 El proyecto también permite demostrar que un mismo flujo funciona con dos motores de base de datos y documenta cómo los equipos de cliente, administración y servidor se conectan en una práctica de red física.
 
