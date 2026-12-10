@@ -106,4 +106,3 @@ La [memoria técnica](documentacion/memoria-tecnica/README.md) reúne los modelo
 
 Proyecto de Lorena Cervantes Ibarra y Sergio Alberto Flores Rendón, del Instituto Tecnológico Superior de Monclova. Codex apoyó la preparación de código y documentación. [Lorena-03](https://github.com/Lorena-03) · [sergi000flores](https://github.com/sergi000flores)
 
-Para colaborar, crea una rama, describe el cambio y abre un pull request. Si el cambio afecta a la persistencia, indica en qué motor lo verificaste.
